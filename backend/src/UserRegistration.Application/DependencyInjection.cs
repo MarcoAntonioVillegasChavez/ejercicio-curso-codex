@@ -1,0 +1,14 @@
+using Microsoft.Extensions.DependencyInjection;
+using UserRegistration.Application.Abstractions;
+using UserRegistration.Application.Services;
+
+namespace UserRegistration.Application;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddApplication(this IServiceCollection services)
+    {
+        services.AddScoped<IUserRegistrationService, UserRegistrationService>();
+        return services;
+    }
+}
