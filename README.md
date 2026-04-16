@@ -29,9 +29,10 @@ dotnet run
 dotnet test UserRegistrationSystem.sln
 ```
 
-## Endpoint inicial
+## Endpoints iniciales
 
 - `POST /api/users/register`
+- `POST /api/users/recover-password`
 
 Ejemplo:
 
@@ -41,5 +42,13 @@ Ejemplo:
   "lastName": "Villegas",
   "email": "marco@example.com",
   "password": "Password123"
+}
+```
+
+Ejemplo de recuperacion:
+
+```json
+{
+  "email": "marco@example.com"
 }
 ```

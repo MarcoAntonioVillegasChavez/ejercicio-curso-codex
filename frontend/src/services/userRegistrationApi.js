@@ -18,3 +18,21 @@ export async function registerUser(payload) {
 
   return data
 }
+
+export async function requestPasswordRecovery(payload) {
+  const response = await fetch(`${API_BASE_URL}/api/users/recover-password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  })
+
+  const data = await response.json().catch(() => null)
+
+  if (!response.ok) {
+    throw new Error(data?.detail ?? 'Error inesperado al comunicarse con la API.')
+  }
+
+  return data
+}

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using UserRegistration.Application.Abstractions;
+using UserRegistration.Infrastructure.Notifications;
 using UserRegistration.Infrastructure.Repositories;
 using UserRegistration.Infrastructure.Security;
 using UserRegistration.Infrastructure.Time;
@@ -13,6 +14,7 @@ public static class DependencyInjection
         services.AddSingleton<IUserRepository, InMemoryUserRepository>();
         services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
         services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
+        services.AddSingleton<IPasswordRecoveryNotifier, LoggingPasswordRecoveryNotifier>();
         return services;
     }
 }

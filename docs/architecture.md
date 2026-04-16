@@ -35,10 +35,12 @@ Construir un sistema de registro de usuarios mantenible, seguro y escalable, evi
 - Casos de uso del sistema.
 - Contratos, puertos e interfaces.
 - Validación de reglas operativas de registro.
+- Flujo de recuperacion de contrasena sin exponer existencia de cuentas.
 
 ### Infrastructure
 - Implementaciones técnicas.
 - Repositorios, hashing de contraseñas, fecha del sistema y futura integración con EF Core, correo o mensajería.
+- Notificador de recuperacion desacoplado para sustituir logs por correo real o proveedor transaccional.
 
 ### API
 - Exposición HTTP.
@@ -56,6 +58,12 @@ Construir un sistema de registro de usuarios mantenible, seguro y escalable, evi
 3. La API delega el caso de uso a `Application`.
 4. `Application` valida entrada, verifica unicidad y crea la entidad.
 5. `Infrastructure` persiste y resuelve dependencias técnicas.
+
+## Flujo de recuperacion
+1. El usuario solicita recuperacion con su correo.
+2. El frontend envia `POST /api/users/recover-password`.
+3. `Application` valida formato y responde de manera generica.
+4. Si la cuenta existe, `Infrastructure` ejecuta el notificador configurado.
 
 ## Próximos pasos recomendados
 - Sustituir repositorio en memoria por EF Core + SQL Server o PostgreSQL.

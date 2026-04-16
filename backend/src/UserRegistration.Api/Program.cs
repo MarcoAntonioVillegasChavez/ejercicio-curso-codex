@@ -64,4 +64,35 @@ users.MapPost(
     .ProducesProblem(StatusCodes.Status400BadRequest)
     .WithOpenApi();
 
+users.MapPost(
+        "/recover-password",
+        async (
+            RequestPasswordRecoveryHttpRequest request,
+            IPasswordRecoveryService passwordRecoveryService,
+            CancellationToken cancellationToken) =>
+        {
+            try
+            {
+                var result = await passwordRecoveryService.RequestAsync(
+                    new RequestPasswordRecoveryRequest(request.Email),
+                    cancellationToken);
+
+                return Results.Ok(result);
+            }
+            catch (ValidationException exception)
+            {
+                return Results.Problem(
+                    detail: exception.Message,
+                    statusCode: StatusCodes.Status400BadRequest,
+                    title: "Solicitud invalida");
+            }
+        })
+    .WithName("RequestPasswordRecovery")
+    .WithSummary("Solicita la recuperacion de contrasena.")
+    .WithDescription("Recibe un correo electronico y dispara el flujo de recuperacion sin revelar si la cuenta existe.")
+    .Accepts<RequestPasswordRecoveryHttpRequest>("application/json")
+    .Produces<RequestPasswordRecoveryResponse>(StatusCodes.Status200OK)
+    .ProducesProblem(StatusCodes.Status400BadRequest)
+    .WithOpenApi();
+
 app.Run();

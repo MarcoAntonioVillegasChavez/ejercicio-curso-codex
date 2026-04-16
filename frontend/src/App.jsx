@@ -1,58 +1,93 @@
 import { useState } from 'react'
-import { registerUser } from './services/userRegistrationApi'
+import { registerUser, requestPasswordRecovery } from './services/userRegistrationApi'
 
-const initialForm = {
+const initialRegisterForm = {
   firstName: '',
   lastName: '',
   email: '',
   password: '',
 }
 
+const initialRecoveryForm = {
+  email: '',
+}
+
 const capabilities = [
   {
     title: 'Arquitectura escalable',
     description:
-      'Separación por capas para evolucionar de almacenamiento en memoria a persistencia real sin reescribir la lógica de negocio.',
+      'Separacion por capas para evolucionar de almacenamiento en memoria a persistencia real sin reescribir la logica de negocio.',
   },
   {
-    title: 'Validación centralizada',
+    title: 'Validacion centralizada',
     description:
-      'Reglas de registro aplicadas en backend para evitar duplicidad de lógica y reducir inconsistencias entre canales.',
+      'Reglas de registro y recuperacion aplicadas en backend para evitar duplicidad de logica y reducir inconsistencias.',
   },
   {
     title: 'Preparado para crecimiento',
     description:
-      'La solución deja el camino listo para JWT, EF Core, colas de eventos y observabilidad estructurada.',
+      'La solucion deja el camino listo para JWT, EF Core, colas de eventos y observabilidad estructurada.',
   },
 ]
 
 function App() {
-  const [form, setForm] = useState(initialForm)
+  const [mode, setMode] = useState('register')
+  const [registerForm, setRegisterForm] = useState(initialRegisterForm)
+  const [recoveryForm, setRecoveryForm] = useState(initialRecoveryForm)
   const [result, setResult] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const onChange = (event) => {
+  const onRegisterChange = (event) => {
     const { name, value } = event.target
-    setForm((current) => ({ ...current, [name]: value }))
+    setRegisterForm((current) => ({ ...current, [name]: value }))
   }
 
-  const onSubmit = async (event) => {
+  const onRecoveryChange = (event) => {
+    const { name, value } = event.target
+    setRecoveryForm((current) => ({ ...current, [name]: value }))
+  }
+
+  const onRegisterSubmit = async (event) => {
     event.preventDefault()
     setIsSubmitting(true)
     setResult(null)
 
     try {
-      const response = await registerUser(form)
+      const response = await registerUser(registerForm)
       setResult({
         type: 'success',
         title: 'Usuario registrado',
-        message: `Se creó el usuario ${response.fullName} con el correo ${response.email}.`,
+        message: `Se creo el usuario ${response.fullName} con el correo ${response.email}.`,
       })
-      setForm(initialForm)
+      setRegisterForm(initialRegisterForm)
     } catch (error) {
       setResult({
         type: 'error',
         title: 'No fue posible registrar el usuario',
+        message: error.message,
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const onRecoverySubmit = async (event) => {
+    event.preventDefault()
+    setIsSubmitting(true)
+    setResult(null)
+
+    try {
+      const response = await requestPasswordRecovery(recoveryForm)
+      setResult({
+        type: 'success',
+        title: 'Solicitud enviada',
+        message: response.message,
+      })
+      setRecoveryForm(initialRecoveryForm)
+    } catch (error) {
+      setResult({
+        type: 'error',
+        title: 'No fue posible procesar la recuperacion',
         message: error.message,
       })
     } finally {
@@ -70,12 +105,12 @@ function App() {
 
           <div className="space-y-6">
             <h1 className="max-w-xl font-['Space_Grotesk'] text-5xl leading-tight font-semibold tracking-tight text-slate-950 md:text-6xl">
-              Base moderna para altas de usuarios con React y .NET 9
+              Plataforma de acceso con registro y recuperacion de contrasena
             </h1>
             <p className="max-w-xl text-lg leading-8 text-slate-700">
-              El frontend prioriza claridad operativa y el backend encapsula la lógica
-              de registro en capas limpias para soportar evolución funcional sin
-              degradar mantenibilidad.
+              El frontend centraliza las interacciones del usuario y el backend mantiene
+              los casos de uso aislados para soportar evolucion funcional sin degradar la
+              mantenibilidad.
             </p>
           </div>
 
@@ -98,72 +133,121 @@ function App() {
           <div className="mb-8 flex items-center justify-between gap-4">
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.2em] text-teal-700">
-                Alta inicial
+                {mode === 'register' ? 'Alta inicial' : 'Recuperacion'}
               </p>
               <h2 className="mt-2 font-['Space_Grotesk'] text-3xl font-semibold text-slate-950">
-                Crear cuenta
+                {mode === 'register' ? 'Crear cuenta' : 'Recuperar contrasena'}
               </h2>
             </div>
             <div className="rounded-2xl bg-slate-950 px-4 py-3 text-right text-xs text-slate-50">
               <p className="font-semibold">API</p>
-              <p>`/api/users/register`</p>
+              <p>{mode === 'register' ? '/api/users/register' : '/api/users/recover-password'}</p>
             </div>
           </div>
 
-          <form className="space-y-5" onSubmit={onSubmit}>
-            <div className="grid gap-5 md:grid-cols-2">
-              <Field
-                id="firstName"
-                label="Nombre"
-                name="firstName"
-                value={form.firstName}
-                onChange={onChange}
-                placeholder="Marco"
-              />
-              <Field
-                id="lastName"
-                label="Apellido"
-                name="lastName"
-                value={form.lastName}
-                onChange={onChange}
-                placeholder="Villegas"
-              />
-            </div>
-
-            <Field
-              id="email"
-              label="Correo electrónico"
-              name="email"
-              type="email"
-              value={form.email}
-              onChange={onChange}
-              placeholder="usuario@empresa.com"
-            />
-
-            <Field
-              id="password"
-              label="Contraseña"
-              name="password"
-              type="password"
-              value={form.password}
-              onChange={onChange}
-              placeholder="Mínimo 8 caracteres"
-            />
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full rounded-2xl bg-slate-950 px-5 py-4 font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-400"
+          <div className="mb-6 grid grid-cols-2 rounded-2xl bg-slate-100 p-1">
+            <ModeButton
+              active={mode === 'register'}
+              onClick={() => {
+                setMode('register')
+                setResult(null)
+              }}
             >
-              {isSubmitting ? 'Registrando usuario...' : 'Registrar usuario'}
-            </button>
-          </form>
+              Crear cuenta
+            </ModeButton>
+            <ModeButton
+              active={mode === 'recover'}
+              onClick={() => {
+                setMode('recover')
+                setResult(null)
+              }}
+            >
+              Recuperar contrasena
+            </ModeButton>
+          </div>
+
+          {mode === 'register' ? (
+            <form className="space-y-5" onSubmit={onRegisterSubmit}>
+              <div className="grid gap-5 md:grid-cols-2">
+                <Field
+                  id="firstName"
+                  label="Nombre"
+                  name="firstName"
+                  value={registerForm.firstName}
+                  onChange={onRegisterChange}
+                  placeholder="Marco"
+                />
+                <Field
+                  id="lastName"
+                  label="Apellido"
+                  name="lastName"
+                  value={registerForm.lastName}
+                  onChange={onRegisterChange}
+                  placeholder="Villegas"
+                />
+              </div>
+
+              <Field
+                id="register-email"
+                label="Correo electronico"
+                name="email"
+                type="email"
+                value={registerForm.email}
+                onChange={onRegisterChange}
+                placeholder="usuario@empresa.com"
+              />
+
+              <Field
+                id="password"
+                label="Contrasena"
+                name="password"
+                type="password"
+                value={registerForm.password}
+                onChange={onRegisterChange}
+                placeholder="Minimo 8 caracteres"
+              />
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full rounded-2xl bg-slate-950 px-5 py-4 font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-400"
+              >
+                {isSubmitting ? 'Registrando usuario...' : 'Registrar usuario'}
+              </button>
+            </form>
+          ) : (
+            <form className="space-y-5" onSubmit={onRecoverySubmit}>
+              <Field
+                id="recovery-email"
+                label="Correo electronico"
+                name="email"
+                type="email"
+                value={recoveryForm.email}
+                onChange={onRecoveryChange}
+                placeholder="usuario@empresa.com"
+              />
+
+              <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600">
+                Si la cuenta existe, el sistema procesara la solicitud sin revelar si el
+                correo esta registrado.
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full rounded-2xl bg-slate-950 px-5 py-4 font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-400"
+              >
+                {isSubmitting ? 'Procesando solicitud...' : 'Enviar recuperacion'}
+              </button>
+            </form>
+          )}
 
           <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600">
             <p className="font-semibold text-slate-800">Criterios base</p>
             <p className="mt-2">
-              Nombre y apellido obligatorios, correo válido, contraseña mínima de 8
-              caracteres y unicidad de correo garantizada por backend.
+              {mode === 'register'
+                ? 'Nombre y apellido obligatorios, correo valido, contrasena minima de 8 caracteres y unicidad de correo garantizada por backend.'
+                : 'La recuperacion valida el formato del correo y responde de forma generica para no exponer existencia de cuentas.'}
             </p>
           </div>
 
@@ -182,6 +266,20 @@ function App() {
         </section>
       </main>
     </div>
+  )
+}
+
+function ModeButton({ active, onClick, children }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`rounded-2xl px-4 py-3 text-sm font-semibold transition ${
+        active ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-500'
+      }`}
+    >
+      {children}
+    </button>
   )
 }
 
