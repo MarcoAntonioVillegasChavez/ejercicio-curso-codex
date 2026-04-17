@@ -4,10 +4,26 @@ using UserRegistration.Application.Abstractions;
 using UserRegistration.Application.Contracts;
 using UserRegistration.Application.Exceptions;
 using UserRegistration.Infrastructure;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "User Registration API",
+        Version = "v1",
+        Description = "API para autenticacion, recuperacion de contrasena y administracion CRUD de usuarios, clientes y proveedores.",
+        Contact = new OpenApiContact
+        {
+            Name = "Equipo de desarrollo",
+            Email = "arquitectura@local.dev"
+        }
+    });
+});
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("frontend", policy =>
@@ -24,6 +40,13 @@ builder.Services.AddInfrastructure();
 var app = builder.Build();
 
 app.MapOpenApi();
+app.UseSwagger();
+app.UseSwaggerUI(options =>
+{
+    options.DocumentTitle = "User Registration API Docs";
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "User Registration API v1");
+    options.RoutePrefix = "swagger";
+});
 app.UseHttpsRedirection();
 app.UseCors("frontend");
 
@@ -56,6 +79,8 @@ users.MapPost(
             }
         })
     .WithName("RegisterUser")
+    .WithSummary("Registra un usuario publico.")
+    .WithDescription("Crea una cuenta de acceso usando nombre, apellido, correo y contrasena.")
     .Produces<RegisterUserResponse>(StatusCodes.Status201Created)
     .ProducesProblem(StatusCodes.Status400BadRequest)
     .WithOpenApi();
@@ -81,6 +106,8 @@ users.MapPost(
             }
         })
     .WithName("RequestPasswordRecovery")
+    .WithSummary("Solicita recuperacion de contrasena.")
+    .WithDescription("Recibe un correo electronico y responde de forma generica para no revelar existencia de cuentas.")
     .Produces<RequestPasswordRecoveryResponse>(StatusCodes.Status200OK)
     .ProducesProblem(StatusCodes.Status400BadRequest)
     .WithOpenApi();
@@ -106,6 +133,8 @@ users.MapPost(
             }
         })
     .WithName("LoginUser")
+    .WithSummary("Inicia sesion en la plataforma.")
+    .WithDescription("Valida credenciales de un usuario registrado y devuelve datos basicos de sesion.")
     .Produces<LoginResponse>(StatusCodes.Status200OK)
     .ProducesProblem(StatusCodes.Status400BadRequest)
     .WithOpenApi();
@@ -113,6 +142,8 @@ users.MapPost(
 users.MapGet("/", async (IUserCrudService userCrudService, CancellationToken cancellationToken) =>
         Results.Ok(await userCrudService.GetAllAsync(cancellationToken)))
     .WithName("GetUsers")
+    .WithSummary("Obtiene todos los usuarios.")
+    .WithDescription("Devuelve el listado completo de usuarios administrativos registrados.")
     .Produces<IReadOnlyCollection<UserCrudResponse>>(StatusCodes.Status200OK)
     .WithOpenApi();
 
@@ -130,6 +161,7 @@ users.MapGet(
             }
         })
     .WithName("GetUserById")
+    .WithSummary("Obtiene un usuario por identificador.")
     .Produces<UserCrudResponse>(StatusCodes.Status200OK)
     .ProducesProblem(StatusCodes.Status404NotFound)
     .WithOpenApi();
@@ -155,6 +187,7 @@ users.MapPost(
             }
         })
     .WithName("CreateUser")
+    .WithSummary("Crea un usuario desde el CRUD.")
     .Produces<UserCrudResponse>(StatusCodes.Status201Created)
     .ProducesProblem(StatusCodes.Status400BadRequest)
     .WithOpenApi();
@@ -180,6 +213,7 @@ users.MapPut(
             }
         })
     .WithName("UpdateUser")
+    .WithSummary("Actualiza un usuario existente.")
     .Produces<UserCrudResponse>(StatusCodes.Status200OK)
     .ProducesProblem(StatusCodes.Status400BadRequest)
     .ProducesProblem(StatusCodes.Status404NotFound)
@@ -200,6 +234,7 @@ users.MapDelete(
             }
         })
     .WithName("DeleteUser")
+    .WithSummary("Elimina un usuario.")
     .Produces(StatusCodes.Status204NoContent)
     .ProducesProblem(StatusCodes.Status404NotFound)
     .WithOpenApi();
@@ -207,6 +242,7 @@ users.MapDelete(
 clients.MapGet("/", async (IClientCrudService clientCrudService, CancellationToken cancellationToken) =>
         Results.Ok(await clientCrudService.GetAllAsync(cancellationToken)))
     .WithName("GetClients")
+    .WithSummary("Obtiene todos los clientes.")
     .Produces<IReadOnlyCollection<ClientCrudResponse>>(StatusCodes.Status200OK)
     .WithOpenApi();
 
@@ -224,6 +260,7 @@ clients.MapGet(
             }
         })
     .WithName("GetClientById")
+    .WithSummary("Obtiene un cliente por identificador.")
     .Produces<ClientCrudResponse>(StatusCodes.Status200OK)
     .ProducesProblem(StatusCodes.Status404NotFound)
     .WithOpenApi();
@@ -249,6 +286,7 @@ clients.MapPost(
             }
         })
     .WithName("CreateClient")
+    .WithSummary("Crea un cliente.")
     .Produces<ClientCrudResponse>(StatusCodes.Status201Created)
     .ProducesProblem(StatusCodes.Status400BadRequest)
     .WithOpenApi();
@@ -274,6 +312,7 @@ clients.MapPut(
             }
         })
     .WithName("UpdateClient")
+    .WithSummary("Actualiza un cliente.")
     .Produces<ClientCrudResponse>(StatusCodes.Status200OK)
     .ProducesProblem(StatusCodes.Status400BadRequest)
     .ProducesProblem(StatusCodes.Status404NotFound)
@@ -294,6 +333,7 @@ clients.MapDelete(
             }
         })
     .WithName("DeleteClient")
+    .WithSummary("Elimina un cliente.")
     .Produces(StatusCodes.Status204NoContent)
     .ProducesProblem(StatusCodes.Status404NotFound)
     .WithOpenApi();
@@ -301,6 +341,7 @@ clients.MapDelete(
 suppliers.MapGet("/", async (ISupplierCrudService supplierCrudService, CancellationToken cancellationToken) =>
         Results.Ok(await supplierCrudService.GetAllAsync(cancellationToken)))
     .WithName("GetSuppliers")
+    .WithSummary("Obtiene todos los proveedores.")
     .Produces<IReadOnlyCollection<SupplierCrudResponse>>(StatusCodes.Status200OK)
     .WithOpenApi();
 
@@ -318,6 +359,7 @@ suppliers.MapGet(
             }
         })
     .WithName("GetSupplierById")
+    .WithSummary("Obtiene un proveedor por identificador.")
     .Produces<SupplierCrudResponse>(StatusCodes.Status200OK)
     .ProducesProblem(StatusCodes.Status404NotFound)
     .WithOpenApi();
@@ -347,6 +389,7 @@ suppliers.MapPost(
             }
         })
     .WithName("CreateSupplier")
+    .WithSummary("Crea un proveedor.")
     .Produces<SupplierCrudResponse>(StatusCodes.Status201Created)
     .ProducesProblem(StatusCodes.Status400BadRequest)
     .WithOpenApi();
@@ -376,6 +419,7 @@ suppliers.MapPut(
             }
         })
     .WithName("UpdateSupplier")
+    .WithSummary("Actualiza un proveedor.")
     .Produces<SupplierCrudResponse>(StatusCodes.Status200OK)
     .ProducesProblem(StatusCodes.Status400BadRequest)
     .ProducesProblem(StatusCodes.Status404NotFound)
@@ -396,6 +440,7 @@ suppliers.MapDelete(
             }
         })
     .WithName("DeleteSupplier")
+    .WithSummary("Elimina un proveedor.")
     .Produces(StatusCodes.Status204NoContent)
     .ProducesProblem(StatusCodes.Status404NotFound)
     .WithOpenApi();

@@ -23,11 +23,24 @@ cd backend/src/UserRegistration.Api
 dotnet run
 ```
 
+## Swagger
+
+- UI: `http://localhost:5276/swagger`
+- OpenAPI JSON: `http://localhost:5276/swagger/v1/swagger.json`
+
 ## Pruebas
 
 ```bash
 dotnet test UserRegistrationSystem.sln
 ```
+
+## Documentacion
+
+- [Resumen general](./docs/overview.md)
+- [Arquitectura](./docs/architecture.md)
+- [API](./docs/api.md)
+- [Runbook](./docs/runbook.md)
+- [Pruebas](./docs/testing.md)
 
 ## Endpoints iniciales
 
