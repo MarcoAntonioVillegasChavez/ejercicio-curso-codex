@@ -40,16 +40,16 @@ public sealed class UserRegistrationServiceTests
             CancellationToken.None);
 
         var exception = await Assert.ThrowsAsync<ValidationException>(action);
-        Assert.Equal("Ya existe un usuario registrado con ese correo electrónico.", exception.Message);
+        Assert.Equal("Ya existe un usuario registrado con ese correo electronico.", exception.Message);
     }
 
     [Theory]
     [InlineData("", "Villegas", "marco@example.com", "Password123", "El nombre es obligatorio.")]
     [InlineData("Marco", "", "marco@example.com", "Password123", "El apellido es obligatorio.")]
-    [InlineData("Marco", "Villegas", "", "Password123", "El correo electrónico es obligatorio.")]
-    [InlineData("Marco", "Villegas", "correo-invalido", "Password123", "El correo electrónico no tiene un formato válido.")]
-    [InlineData("Marco", "Villegas", "marco@example.com", "", "La contraseña es obligatoria.")]
-    [InlineData("Marco", "Villegas", "marco@example.com", "1234567", "La contraseña debe tener al menos 8 caracteres.")]
+    [InlineData("Marco", "Villegas", "", "Password123", "El correo electronico es obligatorio.")]
+    [InlineData("Marco", "Villegas", "correo-invalido", "Password123", "El correo electronico no tiene un formato valido.")]
+    [InlineData("Marco", "Villegas", "marco@example.com", "", "La contrasena es obligatoria.")]
+    [InlineData("Marco", "Villegas", "marco@example.com", "1234567", "La contrasena debe tener al menos 8 caracteres.")]
     public async Task RegisterAsync_ShouldValidateRequestFields(
         string firstName,
         string lastName,
@@ -92,14 +92,24 @@ public sealed class UserRegistrationServiceTests
         public List<string> ExistingEmails { get; } = new();
         public List<User> Users { get; } = new();
 
-        public Task<bool> EmailExistsAsync(string normalizedEmail, CancellationToken cancellationToken)
-            => Task.FromResult(ExistingEmails.Contains(normalizedEmail));
+        public Task<bool> EmailExistsAsync(string normalizedEmail, CancellationToken cancellationToken) =>
+            Task.FromResult(ExistingEmails.Contains(normalizedEmail) || Users.Any(user => user.Email.ToUpperInvariant() == normalizedEmail));
 
         public Task AddAsync(User user, CancellationToken cancellationToken)
         {
             Users.Add(user);
             return Task.CompletedTask;
         }
+
+        public Task<IReadOnlyCollection<User>> GetAllAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyCollection<User>>(Users.ToArray());
+
+        public Task<User?> GetByIdAsync(Guid id, CancellationToken cancellationToken) =>
+            Task.FromResult(Users.SingleOrDefault(user => user.Id == id));
+
+        public Task UpdateAsync(User user, CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task DeleteAsync(Guid id, CancellationToken cancellationToken) => Task.CompletedTask;
     }
 
     private sealed class FakePasswordHasher : IPasswordHasher

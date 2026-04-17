@@ -36,6 +36,7 @@ Construir un sistema de registro de usuarios mantenible, seguro y escalable, evi
 - Contratos, puertos e interfaces.
 - Validación de reglas operativas de registro.
 - Flujo de recuperacion de contrasena sin exponer existencia de cuentas.
+- CRUD administrativo para usuarios, clientes y proveedores.
 
 ### Infrastructure
 - Implementaciones técnicas.

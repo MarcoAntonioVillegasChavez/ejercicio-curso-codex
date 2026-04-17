@@ -1,14 +1,18 @@
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') ?? 'https://localhost:7212'
 
-export async function registerUser(payload) {
-  const response = await fetch(`${API_BASE_URL}/api/users/register`, {
-    method: 'POST',
+async function request(path, options = {}) {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
     headers: {
       'Content-Type': 'application/json',
+      ...(options.headers ?? {}),
     },
-    body: JSON.stringify(payload),
+    ...options,
   })
+
+  if (response.status === 204) {
+    return null
+  }
 
   const data = await response.json().catch(() => null)
 
@@ -19,20 +23,88 @@ export async function registerUser(payload) {
   return data
 }
 
-export async function requestPasswordRecovery(payload) {
-  const response = await fetch(`${API_BASE_URL}/api/users/recover-password`, {
+export function registerUser(payload) {
+  return request('/api/users/register', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
     body: JSON.stringify(payload),
   })
+}
 
-  const data = await response.json().catch(() => null)
+export function requestPasswordRecovery(payload) {
+  return request('/api/users/recover-password', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}
 
-  if (!response.ok) {
-    throw new Error(data?.detail ?? 'Error inesperado al comunicarse con la API.')
-  }
+export function getUsers() {
+  return request('/api/users')
+}
 
-  return data
+export function createUser(payload) {
+  return request('/api/users', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function updateUser(id, payload) {
+  return request(`/api/users/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function deleteUser(id) {
+  return request(`/api/users/${id}`, {
+    method: 'DELETE',
+  })
+}
+
+export function getClients() {
+  return request('/api/clients')
+}
+
+export function createClient(payload) {
+  return request('/api/clients', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function updateClient(id, payload) {
+  return request(`/api/clients/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function deleteClient(id) {
+  return request(`/api/clients/${id}`, {
+    method: 'DELETE',
+  })
+}
+
+export function getSuppliers() {
+  return request('/api/suppliers')
+}
+
+export function createSupplier(payload) {
+  return request('/api/suppliers', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function updateSupplier(id, payload) {
+  return request(`/api/suppliers/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function deleteSupplier(id) {
+  return request(`/api/suppliers/${id}`, {
+    method: 'DELETE',
+  })
 }

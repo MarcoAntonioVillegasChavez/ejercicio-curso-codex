@@ -1,7 +1,22 @@
-import { useState } from 'react'
-import { registerUser, requestPasswordRecovery } from './services/userRegistrationApi'
+import { useEffect, useState } from 'react'
+import {
+  createClient,
+  createSupplier,
+  createUser,
+  deleteClient,
+  deleteSupplier,
+  deleteUser,
+  getClients,
+  getSuppliers,
+  getUsers,
+  registerUser,
+  requestPasswordRecovery,
+  updateClient,
+  updateSupplier,
+  updateUser,
+} from './services/userRegistrationApi'
 
-const initialRegisterForm = {
+const initialSelfRegisterForm = {
   firstName: '',
   lastName: '',
   email: '',
@@ -12,58 +27,175 @@ const initialRecoveryForm = {
   email: '',
 }
 
-const capabilities = [
+const initialUserCrudForm = {
+  firstName: '',
+  lastName: '',
+  email: '',
+  password: '',
+}
+
+const initialClientForm = {
+  firstName: '',
+  lastName: '',
+  email: '',
+  phone: '',
+}
+
+const initialSupplierForm = {
+  companyName: '',
+  contactName: '',
+  email: '',
+  phone: '',
+}
+
+const sectionMeta = {
+  signup: {
+    eyebrow: 'Acceso',
+    title: 'Registrarme',
+    endpoint: '/api/users/register',
+    description: 'Alta publica para crear una cuenta nueva sin alterar el flujo ya existente.',
+  },
+  recovery: {
+    eyebrow: 'Acceso',
+    title: 'Recuperar contrasena',
+    endpoint: '/api/users/recover-password',
+    description: 'Solicitud segura con respuesta generica para no revelar existencia de cuentas.',
+  },
+  users: {
+    eyebrow: 'Administracion',
+    title: 'CRUD de usuarios',
+    endpoint: '/api/users',
+    description: 'Gestion completa de usuarios sin tocar la ruta publica de registro.',
+  },
+  clients: {
+    eyebrow: 'Administracion',
+    title: 'CRUD de clientes',
+    endpoint: '/api/clients',
+    description: 'Alta, edicion y eliminacion de clientes desde una sola vista.',
+  },
+  suppliers: {
+    eyebrow: 'Administracion',
+    title: 'CRUD de proveedores',
+    endpoint: '/api/suppliers',
+    description: 'Gestion completa de proveedores con un formulario dedicado.',
+  },
+}
+
+const highlights = [
   {
-    title: 'Arquitectura escalable',
-    description:
-      'Separacion por capas para evolucionar de almacenamiento en memoria a persistencia real sin reescribir la logica de negocio.',
+    title: 'Compatibilidad preservada',
+    description: 'Los flujos de registro y recuperacion existentes siguen operando sin cambios de contrato.',
   },
   {
-    title: 'Validacion centralizada',
-    description:
-      'Reglas de registro y recuperacion aplicadas en backend para evitar duplicidad de logica y reducir inconsistencias.',
+    title: 'CRUD desacoplado',
+    description: 'Usuarios, clientes y proveedores viven en endpoints nuevos y separados.',
   },
   {
-    title: 'Preparado para crecimiento',
-    description:
-      'La solucion deja el camino listo para JWT, EF Core, colas de eventos y observabilidad estructurada.',
+    title: 'Escalable',
+    description: 'La UI y la API ya estan preparadas para crecer hacia persistencia real y autenticacion.',
   },
 ]
 
 function App() {
-  const [mode, setMode] = useState('register')
-  const [registerForm, setRegisterForm] = useState(initialRegisterForm)
+  const [activeSection, setActiveSection] = useState('signup')
+  const [selfRegisterForm, setSelfRegisterForm] = useState(initialSelfRegisterForm)
   const [recoveryForm, setRecoveryForm] = useState(initialRecoveryForm)
+  const [userForm, setUserForm] = useState(initialUserCrudForm)
+  const [clientForm, setClientForm] = useState(initialClientForm)
+  const [supplierForm, setSupplierForm] = useState(initialSupplierForm)
+  const [editingUserId, setEditingUserId] = useState(null)
+  const [editingClientId, setEditingClientId] = useState(null)
+  const [editingSupplierId, setEditingSupplierId] = useState(null)
+  const [users, setUsers] = useState([])
+  const [clients, setClients] = useState([])
+  const [suppliers, setSuppliers] = useState([])
   const [result, setResult] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isLoadingCrud, setIsLoadingCrud] = useState(false)
 
-  const onRegisterChange = (event) => {
+  useEffect(() => {
+    if (activeSection === 'users') {
+      loadUsers()
+    }
+
+    if (activeSection === 'clients') {
+      loadClients()
+    }
+
+    if (activeSection === 'suppliers') {
+      loadSuppliers()
+    }
+  }, [activeSection])
+
+  const meta = sectionMeta[activeSection]
+
+  const onChange = (setter) => (event) => {
     const { name, value } = event.target
-    setRegisterForm((current) => ({ ...current, [name]: value }))
+    setter((current) => ({ ...current, [name]: value }))
   }
 
-  const onRecoveryChange = (event) => {
-    const { name, value } = event.target
-    setRecoveryForm((current) => ({ ...current, [name]: value }))
+  async function loadUsers() {
+    setIsLoadingCrud(true)
+    try {
+      setUsers(await getUsers())
+    } catch (error) {
+      setResult({
+        type: 'error',
+        title: 'No fue posible cargar los usuarios',
+        message: error.message,
+      })
+    } finally {
+      setIsLoadingCrud(false)
+    }
   }
 
-  const onRegisterSubmit = async (event) => {
+  async function loadClients() {
+    setIsLoadingCrud(true)
+    try {
+      setClients(await getClients())
+    } catch (error) {
+      setResult({
+        type: 'error',
+        title: 'No fue posible cargar los clientes',
+        message: error.message,
+      })
+    } finally {
+      setIsLoadingCrud(false)
+    }
+  }
+
+  async function loadSuppliers() {
+    setIsLoadingCrud(true)
+    try {
+      setSuppliers(await getSuppliers())
+    } catch (error) {
+      setResult({
+        type: 'error',
+        title: 'No fue posible cargar los proveedores',
+        message: error.message,
+      })
+    } finally {
+      setIsLoadingCrud(false)
+    }
+  }
+
+  const onSelfRegisterSubmit = async (event) => {
     event.preventDefault()
     setIsSubmitting(true)
     setResult(null)
 
     try {
-      const response = await registerUser(registerForm)
+      const response = await registerUser(selfRegisterForm)
       setResult({
         type: 'success',
-        title: 'Usuario registrado',
-        message: `Se creo el usuario ${response.fullName} con el correo ${response.email}.`,
+        title: 'Registro completado',
+        message: `Se creo la cuenta de ${response.fullName}.`,
       })
-      setRegisterForm(initialRegisterForm)
+      setSelfRegisterForm(initialSelfRegisterForm)
     } catch (error) {
       setResult({
         type: 'error',
-        title: 'No fue posible registrar el usuario',
+        title: 'No fue posible registrarte',
         message: error.message,
       })
     } finally {
@@ -95,176 +227,446 @@ function App() {
     }
   }
 
+  const onUserSubmit = async (event) => {
+    event.preventDefault()
+    setIsSubmitting(true)
+    setResult(null)
+
+    try {
+      if (editingUserId) {
+        await updateUser(editingUserId, userForm)
+        setResult({
+          type: 'success',
+          title: 'Usuario actualizado',
+          message: 'El usuario se actualizo correctamente.',
+        })
+      } else {
+        await createUser(userForm)
+        setResult({
+          type: 'success',
+          title: 'Usuario creado',
+          message: 'El usuario se creo correctamente.',
+        })
+      }
+
+      setUserForm(initialUserCrudForm)
+      setEditingUserId(null)
+      await loadUsers()
+    } catch (error) {
+      setResult({
+        type: 'error',
+        title: 'No fue posible guardar el usuario',
+        message: error.message,
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const onClientSubmit = async (event) => {
+    event.preventDefault()
+    setIsSubmitting(true)
+    setResult(null)
+
+    try {
+      if (editingClientId) {
+        await updateClient(editingClientId, clientForm)
+        setResult({
+          type: 'success',
+          title: 'Cliente actualizado',
+          message: 'El cliente se actualizo correctamente.',
+        })
+      } else {
+        await createClient(clientForm)
+        setResult({
+          type: 'success',
+          title: 'Cliente creado',
+          message: 'El cliente se creo correctamente.',
+        })
+      }
+
+      setClientForm(initialClientForm)
+      setEditingClientId(null)
+      await loadClients()
+    } catch (error) {
+      setResult({
+        type: 'error',
+        title: 'No fue posible guardar el cliente',
+        message: error.message,
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const onSupplierSubmit = async (event) => {
+    event.preventDefault()
+    setIsSubmitting(true)
+    setResult(null)
+
+    try {
+      if (editingSupplierId) {
+        await updateSupplier(editingSupplierId, supplierForm)
+        setResult({
+          type: 'success',
+          title: 'Proveedor actualizado',
+          message: 'El proveedor se actualizo correctamente.',
+        })
+      } else {
+        await createSupplier(supplierForm)
+        setResult({
+          type: 'success',
+          title: 'Proveedor creado',
+          message: 'El proveedor se creo correctamente.',
+        })
+      }
+
+      setSupplierForm(initialSupplierForm)
+      setEditingSupplierId(null)
+      await loadSuppliers()
+    } catch (error) {
+      setResult({
+        type: 'error',
+        title: 'No fue posible guardar el proveedor',
+        message: error.message,
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const handleUserEdit = (item) => {
+    setEditingUserId(item.id)
+    setUserForm({
+      firstName: item.firstName,
+      lastName: item.lastName,
+      email: item.email,
+      password: '',
+    })
+  }
+
+  const handleClientEdit = (item) => {
+    setEditingClientId(item.id)
+    setClientForm({
+      firstName: item.firstName,
+      lastName: item.lastName,
+      email: item.email,
+      phone: item.phone,
+    })
+  }
+
+  const handleSupplierEdit = (item) => {
+    setEditingSupplierId(item.id)
+    setSupplierForm({
+      companyName: item.companyName,
+      contactName: item.contactName,
+      email: item.email,
+      phone: item.phone,
+    })
+  }
+
+  async function performDelete(action, reload, title) {
+    setIsSubmitting(true)
+    setResult(null)
+
+    try {
+      await action()
+      setResult({
+        type: 'success',
+        title,
+        message: 'La operacion se completo correctamente.',
+      })
+      await reload()
+    } catch (error) {
+      setResult({
+        type: 'error',
+        title: 'No fue posible completar la operacion',
+        message: error.message,
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(20,184,166,0.24),_transparent_35%),linear-gradient(180deg,#f8fafc_0%,#ecfeff_45%,#ecfccb_100%)] text-slate-900">
-      <main className="mx-auto flex min-h-screen max-w-7xl flex-col justify-center gap-10 px-6 py-10 lg:flex-row lg:items-center lg:px-10">
-        <section className="max-w-2xl space-y-8">
-          <div className="inline-flex items-center rounded-full border border-white/70 bg-white/75 px-4 py-2 text-sm font-medium tracking-[0.18em] text-teal-700 uppercase shadow-sm backdrop-blur">
-            Sistema de registro de usuarios
-          </div>
+      <main className="mx-auto flex min-h-screen max-w-7xl flex-col gap-10 px-6 py-10 lg:px-10">
+        <section className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="space-y-8">
+            <div className="inline-flex items-center rounded-full border border-white/70 bg-white/75 px-4 py-2 text-sm font-medium tracking-[0.18em] text-teal-700 uppercase shadow-sm backdrop-blur">
+              Sistema de registro, usuarios, clientes y proveedores
+            </div>
 
-          <div className="space-y-6">
-            <h1 className="max-w-xl font-['Space_Grotesk'] text-5xl leading-tight font-semibold tracking-tight text-slate-950 md:text-6xl">
-              Plataforma de acceso con registro y recuperacion de contrasena
-            </h1>
-            <p className="max-w-xl text-lg leading-8 text-slate-700">
-              El frontend centraliza las interacciones del usuario y el backend mantiene
-              los casos de uso aislados para soportar evolucion funcional sin degradar la
-              mantenibilidad.
-            </p>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-3">
-            {capabilities.map((item) => (
-              <article
-                key={item.title}
-                className="rounded-3xl border border-white/70 bg-white/70 p-5 shadow-[0_18px_50px_rgba(15,23,42,0.08)] backdrop-blur"
-              >
-                <h2 className="mb-3 font-['Space_Grotesk'] text-lg font-semibold text-slate-950">
-                  {item.title}
-                </h2>
-                <p className="text-sm leading-6 text-slate-600">{item.description}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="w-full max-w-xl rounded-[2rem] border border-slate-200/80 bg-white/90 p-7 shadow-[0_30px_100px_rgba(15,23,42,0.12)] backdrop-blur md:p-8">
-          <div className="mb-8 flex items-center justify-between gap-4">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-teal-700">
-                {mode === 'register' ? 'Alta inicial' : 'Recuperacion'}
+            <div className="space-y-6">
+              <h1 className="max-w-3xl font-['Space_Grotesk'] text-5xl leading-tight font-semibold tracking-tight text-slate-950 md:text-6xl">
+                Modulo de acceso y administracion sin romper el flujo existente
+              </h1>
+              <p className="max-w-2xl text-lg leading-8 text-slate-700">
+                El registro publico y la recuperacion siguen operando como antes. Sobre
+                esa base se agrega un panel CRUD para usuarios, clientes y proveedores.
               </p>
-              <h2 className="mt-2 font-['Space_Grotesk'] text-3xl font-semibold text-slate-950">
-                {mode === 'register' ? 'Crear cuenta' : 'Recuperar contrasena'}
-              </h2>
             </div>
-            <div className="rounded-2xl bg-slate-950 px-4 py-3 text-right text-xs text-slate-50">
-              <p className="font-semibold">API</p>
-              <p>{mode === 'register' ? '/api/users/register' : '/api/users/recover-password'}</p>
+
+            <div className="grid gap-4 md:grid-cols-3">
+              {highlights.map((item) => (
+                <article
+                  key={item.title}
+                  className="rounded-3xl border border-white/70 bg-white/70 p-5 shadow-[0_18px_50px_rgba(15,23,42,0.08)] backdrop-blur"
+                >
+                  <h2 className="mb-3 font-['Space_Grotesk'] text-lg font-semibold text-slate-950">
+                    {item.title}
+                  </h2>
+                  <p className="text-sm leading-6 text-slate-600">{item.description}</p>
+                </article>
+              ))}
             </div>
           </div>
 
-          <div className="mb-6 grid grid-cols-2 rounded-2xl bg-slate-100 p-1">
-            <ModeButton
-              active={mode === 'register'}
-              onClick={() => {
-                setMode('register')
-                setResult(null)
-              }}
-            >
-              Crear cuenta
-            </ModeButton>
-            <ModeButton
-              active={mode === 'recover'}
-              onClick={() => {
-                setMode('recover')
-                setResult(null)
-              }}
-            >
-              Recuperar contrasena
-            </ModeButton>
-          </div>
-
-          {mode === 'register' ? (
-            <form className="space-y-5" onSubmit={onRegisterSubmit}>
-              <div className="grid gap-5 md:grid-cols-2">
-                <Field
-                  id="firstName"
-                  label="Nombre"
-                  name="firstName"
-                  value={registerForm.firstName}
-                  onChange={onRegisterChange}
-                  placeholder="Marco"
-                />
-                <Field
-                  id="lastName"
-                  label="Apellido"
-                  name="lastName"
-                  value={registerForm.lastName}
-                  onChange={onRegisterChange}
-                  placeholder="Villegas"
-                />
+          <section className="rounded-[2rem] border border-slate-200/80 bg-white/90 p-7 shadow-[0_30px_100px_rgba(15,23,42,0.12)] backdrop-blur md:p-8">
+            <div className="mb-6 flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-teal-700">
+                  {sectionMeta[activeSection].eyebrow}
+                </p>
+                <h2 className="mt-2 font-['Space_Grotesk'] text-3xl font-semibold text-slate-950">
+                  {sectionMeta[activeSection].title}
+                </h2>
               </div>
-
-              <Field
-                id="register-email"
-                label="Correo electronico"
-                name="email"
-                type="email"
-                value={registerForm.email}
-                onChange={onRegisterChange}
-                placeholder="usuario@empresa.com"
-              />
-
-              <Field
-                id="password"
-                label="Contrasena"
-                name="password"
-                type="password"
-                value={registerForm.password}
-                onChange={onRegisterChange}
-                placeholder="Minimo 8 caracteres"
-              />
-
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full rounded-2xl bg-slate-950 px-5 py-4 font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-400"
-              >
-                {isSubmitting ? 'Registrando usuario...' : 'Registrar usuario'}
-              </button>
-            </form>
-          ) : (
-            <form className="space-y-5" onSubmit={onRecoverySubmit}>
-              <Field
-                id="recovery-email"
-                label="Correo electronico"
-                name="email"
-                type="email"
-                value={recoveryForm.email}
-                onChange={onRecoveryChange}
-                placeholder="usuario@empresa.com"
-              />
-
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600">
-                Si la cuenta existe, el sistema procesara la solicitud sin revelar si el
-                correo esta registrado.
+              <div className="rounded-2xl bg-slate-950 px-4 py-3 text-right text-xs text-slate-50">
+                <p className="font-semibold">API</p>
+                <p>{sectionMeta[activeSection].endpoint}</p>
               </div>
+            </div>
 
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full rounded-2xl bg-slate-950 px-5 py-4 font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-400"
-              >
-                {isSubmitting ? 'Procesando solicitud...' : 'Enviar recuperacion'}
-              </button>
-            </form>
-          )}
+            <div className="mb-6 grid gap-2 md:grid-cols-5">
+              <ModeButton active={activeSection === 'signup'} onClick={() => resetSection('signup', setActiveSection, setResult)}>
+                Registrarme
+              </ModeButton>
+              <ModeButton active={activeSection === 'recovery'} onClick={() => resetSection('recovery', setActiveSection, setResult)}>
+                Recuperar
+              </ModeButton>
+              <ModeButton active={activeSection === 'users'} onClick={() => resetSection('users', setActiveSection, setResult)}>
+                Usuarios
+              </ModeButton>
+              <ModeButton active={activeSection === 'clients'} onClick={() => resetSection('clients', setActiveSection, setResult)}>
+                Clientes
+              </ModeButton>
+              <ModeButton active={activeSection === 'suppliers'} onClick={() => resetSection('suppliers', setActiveSection, setResult)}>
+                Proveedores
+              </ModeButton>
+            </div>
 
-          <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600">
-            <p className="font-semibold text-slate-800">Criterios base</p>
-            <p className="mt-2">
-              {mode === 'register'
-                ? 'Nombre y apellido obligatorios, correo valido, contrasena minima de 8 caracteres y unicidad de correo garantizada por backend.'
-                : 'La recuperacion valida el formato del correo y responde de forma generica para no exponer existencia de cuentas.'}
+            <p className="mb-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm leading-6 text-slate-600">
+              {meta.description}
             </p>
-          </div>
 
-          {result && (
-            <div
-              className={`mt-6 rounded-2xl border px-4 py-4 ${
-                result.type === 'success'
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                  : 'border-rose-200 bg-rose-50 text-rose-900'
-              }`}
-            >
-              <p className="font-semibold">{result.title}</p>
-              <p className="mt-1 text-sm">{result.message}</p>
-            </div>
-          )}
+            {activeSection === 'signup' && (
+              <form className="space-y-5" onSubmit={onSelfRegisterSubmit}>
+                <div className="grid gap-5 md:grid-cols-2">
+                  <Field label="Nombre" name="firstName" value={selfRegisterForm.firstName} onChange={onChange(setSelfRegisterForm)} placeholder="Marco" />
+                  <Field label="Apellido" name="lastName" value={selfRegisterForm.lastName} onChange={onChange(setSelfRegisterForm)} placeholder="Villegas" />
+                </div>
+                <Field label="Correo electronico" name="email" type="email" value={selfRegisterForm.email} onChange={onChange(setSelfRegisterForm)} placeholder="usuario@empresa.com" />
+                <Field label="Contrasena" name="password" type="password" value={selfRegisterForm.password} onChange={onChange(setSelfRegisterForm)} placeholder="Minimo 8 caracteres" />
+                <SubmitButton isSubmitting={isSubmitting} label="Registrarme" loadingLabel="Procesando registro..." />
+              </form>
+            )}
+
+            {activeSection === 'recovery' && (
+              <form className="space-y-5" onSubmit={onRecoverySubmit}>
+                <Field label="Correo electronico" name="email" type="email" value={recoveryForm.email} onChange={onChange(setRecoveryForm)} placeholder="usuario@empresa.com" />
+                <SubmitButton isSubmitting={isSubmitting} label="Solicitar recuperacion" loadingLabel="Procesando solicitud..." />
+              </form>
+            )}
+
+            {activeSection === 'users' && (
+              <CrudPanel
+                form={userForm}
+                onChange={onChange(setUserForm)}
+                onSubmit={onUserSubmit}
+                onCancel={() => {
+                  setEditingUserId(null)
+                  setUserForm(initialUserCrudForm)
+                }}
+                isSubmitting={isSubmitting}
+                editingId={editingUserId}
+                fields={[
+                  { label: 'Nombre', name: 'firstName', placeholder: 'Marco' },
+                  { label: 'Apellido', name: 'lastName', placeholder: 'Villegas' },
+                  { label: 'Correo electronico', name: 'email', type: 'email', placeholder: 'usuario@empresa.com' },
+                  { label: 'Contrasena', name: 'password', type: 'password', placeholder: 'Solo llena para crear o cambiar' },
+                ]}
+                items={users}
+                itemTitle={(item) => item.fullName}
+                itemSubtitle={(item) => item.email}
+                itemMeta={(item) => `Alta: ${formatDate(item.createdAtUtc)}`}
+                onEdit={handleUserEdit}
+                onDelete={(id) => performDelete(() => deleteUser(id), loadUsers, 'Usuario eliminado')}
+                isLoading={isLoadingCrud}
+              />
+            )}
+
+            {activeSection === 'clients' && (
+              <CrudPanel
+                form={clientForm}
+                onChange={onChange(setClientForm)}
+                onSubmit={onClientSubmit}
+                onCancel={() => {
+                  setEditingClientId(null)
+                  setClientForm(initialClientForm)
+                }}
+                isSubmitting={isSubmitting}
+                editingId={editingClientId}
+                fields={[
+                  { label: 'Nombre', name: 'firstName', placeholder: 'Ana' },
+                  { label: 'Apellido', name: 'lastName', placeholder: 'Lopez' },
+                  { label: 'Correo electronico', name: 'email', type: 'email', placeholder: 'cliente@empresa.com' },
+                  { label: 'Telefono', name: 'phone', placeholder: '5551234567' },
+                ]}
+                items={clients}
+                itemTitle={(item) => item.fullName}
+                itemSubtitle={(item) => item.email}
+                itemMeta={(item) => item.phone}
+                onEdit={handleClientEdit}
+                onDelete={(id) => performDelete(() => deleteClient(id), loadClients, 'Cliente eliminado')}
+                isLoading={isLoadingCrud}
+              />
+            )}
+
+            {activeSection === 'suppliers' && (
+              <CrudPanel
+                form={supplierForm}
+                onChange={onChange(setSupplierForm)}
+                onSubmit={onSupplierSubmit}
+                onCancel={() => {
+                  setEditingSupplierId(null)
+                  setSupplierForm(initialSupplierForm)
+                }}
+                isSubmitting={isSubmitting}
+                editingId={editingSupplierId}
+                fields={[
+                  { label: 'Empresa', name: 'companyName', placeholder: 'ACME' },
+                  { label: 'Contacto', name: 'contactName', placeholder: 'Luis Soto' },
+                  { label: 'Correo electronico', name: 'email', type: 'email', placeholder: 'proveedor@empresa.com' },
+                  { label: 'Telefono', name: 'phone', placeholder: '5551234567' },
+                ]}
+                items={suppliers}
+                itemTitle={(item) => item.companyName}
+                itemSubtitle={(item) => item.contactName}
+                itemMeta={(item) => `${item.email} | ${item.phone}`}
+                onEdit={handleSupplierEdit}
+                onDelete={(id) => performDelete(() => deleteSupplier(id), loadSuppliers, 'Proveedor eliminado')}
+                isLoading={isLoadingCrud}
+              />
+            )}
+
+            {result && <StatusBanner result={result} />}
+          </section>
         </section>
       </main>
+    </div>
+  )
+}
+
+function resetSection(section, setActiveSection, setResult) {
+  setActiveSection(section)
+  setResult(null)
+}
+
+function CrudPanel({
+  form,
+  onChange,
+  onSubmit,
+  onCancel,
+  isSubmitting,
+  editingId,
+  fields,
+  items,
+  itemTitle,
+  itemSubtitle,
+  itemMeta,
+  onEdit,
+  onDelete,
+  isLoading,
+}) {
+  return (
+    <div className="space-y-6">
+      <form className="space-y-5" onSubmit={onSubmit}>
+        <div className="grid gap-5 md:grid-cols-2">
+          {fields.map((field) => (
+            <Field
+              key={field.name}
+              label={field.label}
+              name={field.name}
+              type={field.type}
+              value={form[field.name]}
+              onChange={onChange}
+              placeholder={field.placeholder}
+              required={field.name !== 'password' || !editingId}
+            />
+          ))}
+        </div>
+        <div className="flex gap-3">
+          <SubmitButton
+            isSubmitting={isSubmitting}
+            label={editingId ? 'Guardar cambios' : 'Crear registro'}
+            loadingLabel="Guardando..."
+          />
+          {editingId && (
+            <button
+              type="button"
+              onClick={onCancel}
+              className="rounded-2xl border border-slate-300 px-5 py-4 font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              Cancelar edicion
+            </button>
+          )}
+        </div>
+      </form>
+
+      <div className="space-y-3">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">
+          Registros actuales
+        </p>
+        {isLoading ? (
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-500">
+            Cargando informacion...
+          </div>
+        ) : items.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-500">
+            Todavia no hay registros.
+          </div>
+        ) : (
+          items.map((item) => (
+            <article
+              key={item.id}
+              className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:flex-row md:items-center md:justify-between"
+            >
+              <div>
+                <p className="font-semibold text-slate-900">{itemTitle(item)}</p>
+                <p className="text-sm text-slate-600">{itemSubtitle(item)}</p>
+                <p className="mt-1 text-xs uppercase tracking-[0.16em] text-slate-400">{itemMeta(item)}</p>
+              </div>
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => onEdit(item)}
+                  className="rounded-2xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-white"
+                >
+                  Editar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onDelete(item.id)}
+                  className="rounded-2xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-500"
+                >
+                  Eliminar
+                </button>
+              </div>
+            </article>
+          ))
+        )}
+      </div>
     </div>
   )
 }
@@ -275,7 +677,7 @@ function ModeButton({ active, onClick, children }) {
       type="button"
       onClick={onClick}
       className={`rounded-2xl px-4 py-3 text-sm font-semibold transition ${
-        active ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-500'
+        active ? 'bg-slate-950 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
       }`}
     >
       {children}
@@ -283,18 +685,52 @@ function ModeButton({ active, onClick, children }) {
   )
 }
 
-function Field({ id, label, ...props }) {
+function Field({ label, required = true, ...props }) {
   return (
     <label className="block">
       <span className="mb-2 block text-sm font-semibold text-slate-800">{label}</span>
       <input
-        id={id}
         className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-100"
+        required={required}
         {...props}
-        required
       />
     </label>
   )
+}
+
+function SubmitButton({ isSubmitting, label, loadingLabel }) {
+  return (
+    <button
+      type="submit"
+      disabled={isSubmitting}
+      className="rounded-2xl bg-slate-950 px-5 py-4 font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-400"
+    >
+      {isSubmitting ? loadingLabel : label}
+    </button>
+  )
+}
+
+function StatusBanner({ result }) {
+  return (
+    <div
+      className={`mt-6 rounded-2xl border px-4 py-4 ${
+        result.type === 'success'
+          ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+          : 'border-rose-200 bg-rose-50 text-rose-900'
+      }`}
+    >
+      <p className="font-semibold">{result.title}</p>
+      <p className="mt-1 text-sm">{result.message}</p>
+    </div>
+  )
+}
+
+function formatDate(value) {
+  return new Date(value).toLocaleDateString('es-MX', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  })
 }
 
 export default App

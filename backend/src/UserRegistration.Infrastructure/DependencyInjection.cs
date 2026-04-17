@@ -12,6 +12,8 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(this IServiceCollection services)
     {
         services.AddSingleton<IUserRepository, InMemoryUserRepository>();
+        services.AddSingleton<IClientRepository, InMemoryClientRepository>();
+        services.AddSingleton<ISupplierRepository, InMemorySupplierRepository>();
         services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
         services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
         services.AddSingleton<IPasswordRecoveryNotifier, LoggingPasswordRecoveryNotifier>();

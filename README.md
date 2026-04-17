@@ -33,6 +33,18 @@ dotnet test UserRegistrationSystem.sln
 
 - `POST /api/users/register`
 - `POST /api/users/recover-password`
+- `GET /api/users`
+- `POST /api/users`
+- `PUT /api/users/{id}`
+- `DELETE /api/users/{id}`
+- `GET /api/clients`
+- `POST /api/clients`
+- `PUT /api/clients/{id}`
+- `DELETE /api/clients/{id}`
+- `GET /api/suppliers`
+- `POST /api/suppliers`
+- `PUT /api/suppliers/{id}`
+- `DELETE /api/suppliers/{id}`
 
 Ejemplo:
 

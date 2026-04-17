@@ -66,10 +66,20 @@ public sealed class PasswordRecoveryServiceTests
     {
         public List<string> ExistingEmails { get; } = new();
 
-        public Task<bool> EmailExistsAsync(string normalizedEmail, CancellationToken cancellationToken)
-            => Task.FromResult(ExistingEmails.Contains(normalizedEmail));
+        public Task<bool> EmailExistsAsync(string normalizedEmail, CancellationToken cancellationToken) =>
+            Task.FromResult(ExistingEmails.Contains(normalizedEmail));
 
         public Task AddAsync(User user, CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task<IReadOnlyCollection<User>> GetAllAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyCollection<User>>(Array.Empty<User>());
+
+        public Task<User?> GetByIdAsync(Guid id, CancellationToken cancellationToken) =>
+            Task.FromResult<User?>(null);
+
+        public Task UpdateAsync(User user, CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task DeleteAsync(Guid id, CancellationToken cancellationToken) => Task.CompletedTask;
     }
 
     private sealed class FakePasswordRecoveryNotifier : IPasswordRecoveryNotifier
