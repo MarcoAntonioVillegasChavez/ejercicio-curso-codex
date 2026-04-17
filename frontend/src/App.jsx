@@ -503,175 +503,201 @@ function App() {
           </div>
         </nav>
 
-        <section className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="space-y-8">
-            <div className="inline-flex items-center rounded-full border border-white/70 bg-white/75 px-4 py-2 text-sm font-medium tracking-[0.18em] text-teal-700 uppercase shadow-sm backdrop-blur">
-              Sistema de registro, usuarios, clientes y proveedores
-            </div>
-
-            <div className="space-y-6">
-              <h2 className="max-w-3xl font-['Space_Grotesk'] text-5xl leading-tight font-semibold tracking-tight text-slate-950 md:text-6xl">
-                {sessionUser
-                  ? `Sesion activa: ${sessionUser.fullName}`
-                  : 'Las opciones administrativas aparecen solo despues de iniciar sesion'}
-              </h2>
-              <p className="max-w-2xl text-lg leading-8 text-slate-700">
-                El navbar mantiene visibles los accesos publicos y libera el menu de administracion una vez autenticado el usuario.
-              </p>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-3">
-              {highlights.map((item) => (
-                <article
-                  key={item.title}
-                  className="rounded-3xl border border-white/70 bg-white/70 p-5 shadow-[0_18px_50px_rgba(15,23,42,0.08)] backdrop-blur"
-                >
-                  <h3 className="mb-3 font-['Space_Grotesk'] text-lg font-semibold text-slate-950">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm leading-6 text-slate-600">{item.description}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-
-          <section className="rounded-[2rem] border border-slate-200/80 bg-white/90 p-7 shadow-[0_30px_100px_rgba(15,23,42,0.12)] backdrop-blur md:p-8">
-            <div className="mb-6 flex items-center justify-between gap-4">
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-teal-700">
-                  {meta.eyebrow}
-                </p>
-                <h2 className="mt-2 font-['Space_Grotesk'] text-3xl font-semibold text-slate-950">
-                  {meta.title}
-                </h2>
-              </div>
-              <div className="rounded-2xl bg-slate-950 px-4 py-3 text-right text-xs text-slate-50">
-                <p className="font-semibold">API</p>
-                <p>{meta.endpoint}</p>
-              </div>
-            </div>
-
-            <p className="mb-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm leading-6 text-slate-600">
-              {meta.description}
-            </p>
-
-            {activeSection === 'login' && (
-              <form className="space-y-5" onSubmit={onLoginSubmit}>
-                <Field label="Correo electronico" name="email" type="email" value={loginForm.email} onChange={onChange(setLoginForm)} placeholder="usuario@empresa.com" />
-                <Field label="Contrasena" name="password" type="password" value={loginForm.password} onChange={onChange(setLoginForm)} placeholder="Ingresa tu contrasena" />
-                <SubmitButton isSubmitting={isSubmitting} label="Iniciar sesion" loadingLabel="Validando credenciales..." />
-              </form>
-            )}
-
-            {activeSection === 'signup' && (
-              <form className="space-y-5" onSubmit={onSelfRegisterSubmit}>
-                <div className="grid gap-5 md:grid-cols-2">
-                  <Field label="Nombre" name="firstName" value={selfRegisterForm.firstName} onChange={onChange(setSelfRegisterForm)} placeholder="Marco" />
-                  <Field label="Apellido" name="lastName" value={selfRegisterForm.lastName} onChange={onChange(setSelfRegisterForm)} placeholder="Villegas" />
+        {sessionUser ? (
+          <section className="space-y-6">
+            <section className="rounded-[2rem] border border-slate-200/80 bg-white/90 p-7 shadow-[0_30px_100px_rgba(15,23,42,0.12)] backdrop-blur md:p-8">
+              <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div>
+                  <p className="text-sm font-semibold uppercase tracking-[0.2em] text-teal-700">
+                    {meta.eyebrow}
+                  </p>
+                  <h2 className="mt-2 font-['Space_Grotesk'] text-3xl font-semibold text-slate-950 md:text-4xl">
+                    {meta.title}
+                  </h2>
+                  <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
+                    {meta.description}
+                  </p>
                 </div>
-                <Field label="Correo electronico" name="email" type="email" value={selfRegisterForm.email} onChange={onChange(setSelfRegisterForm)} placeholder="usuario@empresa.com" />
-                <Field label="Contrasena" name="password" type="password" value={selfRegisterForm.password} onChange={onChange(setSelfRegisterForm)} placeholder="Minimo 8 caracteres" />
-                <SubmitButton isSubmitting={isSubmitting} label="Registrarme" loadingLabel="Procesando registro..." />
-              </form>
-            )}
-
-            {activeSection === 'recovery' && (
-              <form className="space-y-5" onSubmit={onRecoverySubmit}>
-                <Field label="Correo electronico" name="email" type="email" value={recoveryForm.email} onChange={onChange(setRecoveryForm)} placeholder="usuario@empresa.com" />
-                <SubmitButton isSubmitting={isSubmitting} label="Solicitar recuperacion" loadingLabel="Procesando solicitud..." />
-              </form>
-            )}
-
-            {sessionUser && activeSection === 'users' && (
-              <CrudPanel
-                form={userForm}
-                onChange={onChange(setUserForm)}
-                onSubmit={onUserSubmit}
-                onCancel={() => {
-                  setEditingUserId(null)
-                  setUserForm(initialUserCrudForm)
-                }}
-                isSubmitting={isSubmitting}
-                editingId={editingUserId}
-                fields={[
-                  { label: 'Nombre', name: 'firstName', placeholder: 'Marco' },
-                  { label: 'Apellido', name: 'lastName', placeholder: 'Villegas' },
-                  { label: 'Correo electronico', name: 'email', type: 'email', placeholder: 'usuario@empresa.com' },
-                  { label: 'Contrasena', name: 'password', type: 'password', placeholder: 'Solo llena para crear o cambiar' },
-                ]}
-                items={users}
-                itemTitle={(item) => item.fullName}
-                itemSubtitle={(item) => item.email}
-                itemMeta={(item) => `Alta: ${formatDate(item.createdAtUtc)}`}
-                onEdit={handleUserEdit}
-                onDelete={(id) => performDelete(() => deleteUser(id), loadUsers, 'Usuario eliminado')}
-                isLoading={isLoadingCrud}
-              />
-            )}
-
-            {sessionUser && activeSection === 'clients' && (
-              <CrudPanel
-                form={clientForm}
-                onChange={onChange(setClientForm)}
-                onSubmit={onClientSubmit}
-                onCancel={() => {
-                  setEditingClientId(null)
-                  setClientForm(initialClientForm)
-                }}
-                isSubmitting={isSubmitting}
-                editingId={editingClientId}
-                fields={[
-                  { label: 'Nombre', name: 'firstName', placeholder: 'Ana' },
-                  { label: 'Apellido', name: 'lastName', placeholder: 'Lopez' },
-                  { label: 'Correo electronico', name: 'email', type: 'email', placeholder: 'cliente@empresa.com' },
-                  { label: 'Telefono', name: 'phone', placeholder: '5551234567' },
-                ]}
-                items={clients}
-                itemTitle={(item) => item.fullName}
-                itemSubtitle={(item) => item.email}
-                itemMeta={(item) => item.phone}
-                onEdit={handleClientEdit}
-                onDelete={(id) => performDelete(() => deleteClient(id), loadClients, 'Cliente eliminado')}
-                isLoading={isLoadingCrud}
-              />
-            )}
-
-            {sessionUser && activeSection === 'suppliers' && (
-              <CrudPanel
-                form={supplierForm}
-                onChange={onChange(setSupplierForm)}
-                onSubmit={onSupplierSubmit}
-                onCancel={() => {
-                  setEditingSupplierId(null)
-                  setSupplierForm(initialSupplierForm)
-                }}
-                isSubmitting={isSubmitting}
-                editingId={editingSupplierId}
-                fields={[
-                  { label: 'Empresa', name: 'companyName', placeholder: 'ACME' },
-                  { label: 'Contacto', name: 'contactName', placeholder: 'Luis Soto' },
-                  { label: 'Correo electronico', name: 'email', type: 'email', placeholder: 'proveedor@empresa.com' },
-                  { label: 'Telefono', name: 'phone', placeholder: '5551234567' },
-                ]}
-                items={suppliers}
-                itemTitle={(item) => item.companyName}
-                itemSubtitle={(item) => item.contactName}
-                itemMeta={(item) => `${item.email} | ${item.phone}`}
-                onEdit={handleSupplierEdit}
-                onDelete={(id) => performDelete(() => deleteSupplier(id), loadSuppliers, 'Proveedor eliminado')}
-                isLoading={isLoadingCrud}
-              />
-            )}
-
-            {!sessionUser && ['users', 'clients', 'suppliers'].includes(activeSection) && (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-600">
-                Inicia sesion para ver el menu administrativo en el navbar.
+                <div className="rounded-2xl bg-slate-950 px-4 py-3 text-right text-xs text-slate-50">
+                  <p className="font-semibold">API</p>
+                  <p>{meta.endpoint}</p>
+                </div>
               </div>
-            )}
 
-            {result && <StatusBanner result={result} />}
+              <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-4">
+                <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">
+                  Sesion activa
+                </span>
+                <p className="text-sm font-medium text-slate-700">{sessionUser.fullName}</p>
+                <p className="text-sm text-slate-500">{sessionUser.email}</p>
+              </div>
+
+              {activeSection === 'users' && (
+                <CrudPanel
+                  form={userForm}
+                  onChange={onChange(setUserForm)}
+                  onSubmit={onUserSubmit}
+                  onCancel={() => {
+                    setEditingUserId(null)
+                    setUserForm(initialUserCrudForm)
+                  }}
+                  isSubmitting={isSubmitting}
+                  editingId={editingUserId}
+                  fields={[
+                    { label: 'Nombre', name: 'firstName', placeholder: 'Marco' },
+                    { label: 'Apellido', name: 'lastName', placeholder: 'Villegas' },
+                    { label: 'Correo electronico', name: 'email', type: 'email', placeholder: 'usuario@empresa.com' },
+                    { label: 'Contrasena', name: 'password', type: 'password', placeholder: 'Solo llena para crear o cambiar' },
+                  ]}
+                  items={users}
+                  itemTitle={(item) => item.fullName}
+                  itemSubtitle={(item) => item.email}
+                  itemMeta={(item) => `Alta: ${formatDate(item.createdAtUtc)}`}
+                  onEdit={handleUserEdit}
+                  onDelete={(id) => performDelete(() => deleteUser(id), loadUsers, 'Usuario eliminado')}
+                  isLoading={isLoadingCrud}
+                />
+              )}
+
+              {activeSection === 'clients' && (
+                <CrudPanel
+                  form={clientForm}
+                  onChange={onChange(setClientForm)}
+                  onSubmit={onClientSubmit}
+                  onCancel={() => {
+                    setEditingClientId(null)
+                    setClientForm(initialClientForm)
+                  }}
+                  isSubmitting={isSubmitting}
+                  editingId={editingClientId}
+                  fields={[
+                    { label: 'Nombre', name: 'firstName', placeholder: 'Ana' },
+                    { label: 'Apellido', name: 'lastName', placeholder: 'Lopez' },
+                    { label: 'Correo electronico', name: 'email', type: 'email', placeholder: 'cliente@empresa.com' },
+                    { label: 'Telefono', name: 'phone', placeholder: '5551234567' },
+                  ]}
+                  items={clients}
+                  itemTitle={(item) => item.fullName}
+                  itemSubtitle={(item) => item.email}
+                  itemMeta={(item) => item.phone}
+                  onEdit={handleClientEdit}
+                  onDelete={(id) => performDelete(() => deleteClient(id), loadClients, 'Cliente eliminado')}
+                  isLoading={isLoadingCrud}
+                />
+              )}
+
+              {activeSection === 'suppliers' && (
+                <CrudPanel
+                  form={supplierForm}
+                  onChange={onChange(setSupplierForm)}
+                  onSubmit={onSupplierSubmit}
+                  onCancel={() => {
+                    setEditingSupplierId(null)
+                    setSupplierForm(initialSupplierForm)
+                  }}
+                  isSubmitting={isSubmitting}
+                  editingId={editingSupplierId}
+                  fields={[
+                    { label: 'Empresa', name: 'companyName', placeholder: 'ACME' },
+                    { label: 'Contacto', name: 'contactName', placeholder: 'Luis Soto' },
+                    { label: 'Correo electronico', name: 'email', type: 'email', placeholder: 'proveedor@empresa.com' },
+                    { label: 'Telefono', name: 'phone', placeholder: '5551234567' },
+                  ]}
+                  items={suppliers}
+                  itemTitle={(item) => item.companyName}
+                  itemSubtitle={(item) => item.contactName}
+                  itemMeta={(item) => `${item.email} | ${item.phone}`}
+                  onEdit={handleSupplierEdit}
+                  onDelete={(id) => performDelete(() => deleteSupplier(id), loadSuppliers, 'Proveedor eliminado')}
+                  isLoading={isLoadingCrud}
+                />
+              )}
+
+              {result && <StatusBanner result={result} />}
+            </section>
           </section>
-        </section>
+        ) : (
+          <section className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+            <div className="space-y-8">
+              <div className="inline-flex items-center rounded-full border border-white/70 bg-white/75 px-4 py-2 text-sm font-medium tracking-[0.18em] text-teal-700 uppercase shadow-sm backdrop-blur">
+                Sistema de registro, usuarios, clientes y proveedores
+              </div>
+
+              <div className="space-y-6">
+                <h2 className="max-w-3xl font-['Space_Grotesk'] text-5xl leading-tight font-semibold tracking-tight text-slate-950 md:text-6xl">
+                  Las opciones administrativas aparecen solo despues de iniciar sesion
+                </h2>
+                <p className="max-w-2xl text-lg leading-8 text-slate-700">
+                  El navbar mantiene visibles los accesos publicos y libera el menu de administracion una vez autenticado el usuario.
+                </p>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-3">
+                {highlights.map((item) => (
+                  <article
+                    key={item.title}
+                    className="rounded-3xl border border-white/70 bg-white/70 p-5 shadow-[0_18px_50px_rgba(15,23,42,0.08)] backdrop-blur"
+                  >
+                    <h3 className="mb-3 font-['Space_Grotesk'] text-lg font-semibold text-slate-950">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm leading-6 text-slate-600">{item.description}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+
+            <section className="rounded-[2rem] border border-slate-200/80 bg-white/90 p-7 shadow-[0_30px_100px_rgba(15,23,42,0.12)] backdrop-blur md:p-8">
+              <div className="mb-6 flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm font-semibold uppercase tracking-[0.2em] text-teal-700">
+                    {meta.eyebrow}
+                  </p>
+                  <h2 className="mt-2 font-['Space_Grotesk'] text-3xl font-semibold text-slate-950">
+                    {meta.title}
+                  </h2>
+                </div>
+                <div className="rounded-2xl bg-slate-950 px-4 py-3 text-right text-xs text-slate-50">
+                  <p className="font-semibold">API</p>
+                  <p>{meta.endpoint}</p>
+                </div>
+              </div>
+
+              <p className="mb-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm leading-6 text-slate-600">
+                {meta.description}
+              </p>
+
+              {activeSection === 'login' && (
+                <form className="space-y-5" onSubmit={onLoginSubmit}>
+                  <Field label="Correo electronico" name="email" type="email" value={loginForm.email} onChange={onChange(setLoginForm)} placeholder="usuario@empresa.com" />
+                  <Field label="Contrasena" name="password" type="password" value={loginForm.password} onChange={onChange(setLoginForm)} placeholder="Ingresa tu contrasena" />
+                  <SubmitButton isSubmitting={isSubmitting} label="Iniciar sesion" loadingLabel="Validando credenciales..." />
+                </form>
+              )}
+
+              {activeSection === 'signup' && (
+                <form className="space-y-5" onSubmit={onSelfRegisterSubmit}>
+                  <div className="grid gap-5 md:grid-cols-2">
+                    <Field label="Nombre" name="firstName" value={selfRegisterForm.firstName} onChange={onChange(setSelfRegisterForm)} placeholder="Marco" />
+                    <Field label="Apellido" name="lastName" value={selfRegisterForm.lastName} onChange={onChange(setSelfRegisterForm)} placeholder="Villegas" />
+                  </div>
+                  <Field label="Correo electronico" name="email" type="email" value={selfRegisterForm.email} onChange={onChange(setSelfRegisterForm)} placeholder="usuario@empresa.com" />
+                  <Field label="Contrasena" name="password" type="password" value={selfRegisterForm.password} onChange={onChange(setSelfRegisterForm)} placeholder="Minimo 8 caracteres" />
+                  <SubmitButton isSubmitting={isSubmitting} label="Registrarme" loadingLabel="Procesando registro..." />
+                </form>
+              )}
+
+              {activeSection === 'recovery' && (
+                <form className="space-y-5" onSubmit={onRecoverySubmit}>
+                  <Field label="Correo electronico" name="email" type="email" value={recoveryForm.email} onChange={onChange(setRecoveryForm)} placeholder="usuario@empresa.com" />
+                  <SubmitButton isSubmitting={isSubmitting} label="Solicitar recuperacion" loadingLabel="Procesando solicitud..." />
+                </form>
+              )}
+
+              {result && <StatusBanner result={result} />}
+            </section>
+          </section>
+        )}
       </main>
     </div>
   )
@@ -708,9 +734,9 @@ function CrudPanel({
   isLoading,
 }) {
   return (
-    <div className="space-y-6">
-      <form className="space-y-5" onSubmit={onSubmit}>
-        <div className="grid gap-5 md:grid-cols-2">
+    <div className="space-y-8">
+      <form className="space-y-6 rounded-[1.75rem] border border-slate-200 bg-slate-50/70 p-6" onSubmit={onSubmit}>
+        <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-4">
           {fields.map((field) => (
             <Field
               key={field.name}
@@ -724,7 +750,7 @@ function CrudPanel({
             />
           ))}
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <SubmitButton
             isSubmitting={isSubmitting}
             label={editingId ? 'Guardar cambios' : 'Crear registro'}
@@ -755,34 +781,36 @@ function CrudPanel({
             Todavia no hay registros.
           </div>
         ) : (
-          items.map((item) => (
-            <article
-              key={item.id}
-              className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:flex-row md:items-center md:justify-between"
-            >
-              <div>
-                <p className="font-semibold text-slate-900">{itemTitle(item)}</p>
-                <p className="text-sm text-slate-600">{itemSubtitle(item)}</p>
-                <p className="mt-1 text-xs uppercase tracking-[0.16em] text-slate-400">{itemMeta(item)}</p>
-              </div>
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => onEdit(item)}
-                  className="rounded-2xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-white"
-                >
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onDelete(item.id)}
-                  className="rounded-2xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-500"
-                >
-                  Eliminar
-                </button>
-              </div>
-            </article>
-          ))
+          <div className="grid gap-4 xl:grid-cols-2">
+            {items.map((item) => (
+              <article
+                key={item.id}
+                className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-5"
+              >
+                <div>
+                  <p className="font-semibold text-slate-900">{itemTitle(item)}</p>
+                  <p className="text-sm text-slate-600">{itemSubtitle(item)}</p>
+                  <p className="mt-1 text-xs uppercase tracking-[0.16em] text-slate-400">{itemMeta(item)}</p>
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onEdit(item)}
+                    className="rounded-2xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-white"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDelete(item.id)}
+                    className="rounded-2xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-500"
+                  >
+                    Eliminar
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
         )}
       </div>
     </div>
