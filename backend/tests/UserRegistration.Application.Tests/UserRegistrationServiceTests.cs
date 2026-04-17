@@ -115,6 +115,8 @@ public sealed class UserRegistrationServiceTests
     private sealed class FakePasswordHasher : IPasswordHasher
     {
         public string Hash(string password) => $"hashed::{password}";
+
+        public bool Verify(string password, string passwordHash) => passwordHash == $"hashed::{password}";
     }
 
     private sealed class FakeDateTimeProvider : IDateTimeProvider

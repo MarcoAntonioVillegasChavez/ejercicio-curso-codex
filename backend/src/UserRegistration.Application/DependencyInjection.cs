@@ -10,6 +10,7 @@ public static class DependencyInjection
     {
         services.AddScoped<IUserRegistrationService, UserRegistrationService>();
         services.AddScoped<IPasswordRecoveryService, PasswordRecoveryService>();
+        services.AddScoped<IAuthenticationService, AuthenticationService>();
         services.AddScoped<IUserCrudService, UserCrudService>();
         services.AddScoped<IClientCrudService, ClientCrudService>();
         services.AddScoped<ISupplierCrudService, SupplierCrudService>();

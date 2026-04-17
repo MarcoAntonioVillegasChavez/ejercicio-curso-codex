@@ -9,12 +9,18 @@ import {
   getClients,
   getSuppliers,
   getUsers,
+  loginUser,
   registerUser,
   requestPasswordRecovery,
   updateClient,
   updateSupplier,
   updateUser,
 } from './services/userRegistrationApi'
+
+const initialLoginForm = {
+  email: '',
+  password: '',
+}
 
 const initialSelfRegisterForm = {
   firstName: '',
@@ -48,12 +54,18 @@ const initialSupplierForm = {
   phone: '',
 }
 
-const sectionMeta = {
+const publicSectionMeta = {
+  login: {
+    eyebrow: 'Acceso',
+    title: 'Iniciar sesion',
+    endpoint: '/api/users/login',
+    description: 'Al iniciar sesion se habilita el menu de administracion dentro del navbar.',
+  },
   signup: {
     eyebrow: 'Acceso',
     title: 'Registrarme',
     endpoint: '/api/users/register',
-    description: 'Alta publica para crear una cuenta nueva sin alterar el flujo ya existente.',
+    description: 'Alta publica para crear una cuenta nueva sin alterar el flujo existente.',
   },
   recovery: {
     eyebrow: 'Acceso',
@@ -61,43 +73,48 @@ const sectionMeta = {
     endpoint: '/api/users/recover-password',
     description: 'Solicitud segura con respuesta generica para no revelar existencia de cuentas.',
   },
+}
+
+const privateSectionMeta = {
   users: {
     eyebrow: 'Administracion',
     title: 'CRUD de usuarios',
     endpoint: '/api/users',
-    description: 'Gestion completa de usuarios sin tocar la ruta publica de registro.',
+    description: 'Gestion completa de usuarios disponible solo despues del login.',
   },
   clients: {
     eyebrow: 'Administracion',
     title: 'CRUD de clientes',
     endpoint: '/api/clients',
-    description: 'Alta, edicion y eliminacion de clientes desde una sola vista.',
+    description: 'Alta, edicion y eliminacion de clientes desde el panel autenticado.',
   },
   suppliers: {
     eyebrow: 'Administracion',
     title: 'CRUD de proveedores',
     endpoint: '/api/suppliers',
-    description: 'Gestion completa de proveedores con un formulario dedicado.',
+    description: 'Gestion completa de proveedores visible unicamente desde el navbar autenticado.',
   },
 }
 
 const highlights = [
   {
+    title: 'Acceso controlado',
+    description: 'Usuarios, clientes y proveedores ya no aparecen hasta que haya una sesion iniciada.',
+  },
+  {
     title: 'Compatibilidad preservada',
-    description: 'Los flujos de registro y recuperacion existentes siguen operando sin cambios de contrato.',
+    description: 'Se mantienen intactos los flujos de registro publico y recuperacion de contrasena.',
   },
   {
-    title: 'CRUD desacoplado',
-    description: 'Usuarios, clientes y proveedores viven en endpoints nuevos y separados.',
-  },
-  {
-    title: 'Escalable',
-    description: 'La UI y la API ya estan preparadas para crecer hacia persistencia real y autenticacion.',
+    title: 'Navegacion clara',
+    description: 'El navbar separa accesos publicos de modulos administrativos y reduce errores operativos.',
   },
 ]
 
 function App() {
-  const [activeSection, setActiveSection] = useState('signup')
+  const [activeSection, setActiveSection] = useState('login')
+  const [sessionUser, setSessionUser] = useState(null)
+  const [loginForm, setLoginForm] = useState(initialLoginForm)
   const [selfRegisterForm, setSelfRegisterForm] = useState(initialSelfRegisterForm)
   const [recoveryForm, setRecoveryForm] = useState(initialRecoveryForm)
   const [userForm, setUserForm] = useState(initialUserCrudForm)
@@ -113,7 +130,15 @@ function App() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isLoadingCrud, setIsLoadingCrud] = useState(false)
 
+  const sectionMeta = sessionUser
+    ? { ...publicSectionMeta, ...privateSectionMeta }
+    : publicSectionMeta
+
   useEffect(() => {
+    if (!sessionUser) {
+      return
+    }
+
     if (activeSection === 'users') {
       loadUsers()
     }
@@ -125,9 +150,7 @@ function App() {
     if (activeSection === 'suppliers') {
       loadSuppliers()
     }
-  }, [activeSection])
-
-  const meta = sectionMeta[activeSection]
+  }, [activeSection, sessionUser])
 
   const onChange = (setter) => (event) => {
     const { name, value } = event.target
@@ -179,6 +202,32 @@ function App() {
     }
   }
 
+  const onLoginSubmit = async (event) => {
+    event.preventDefault()
+    setIsSubmitting(true)
+    setResult(null)
+
+    try {
+      const response = await loginUser(loginForm)
+      setSessionUser(response)
+      setActiveSection('users')
+      setLoginForm(initialLoginForm)
+      setResult({
+        type: 'success',
+        title: 'Sesion iniciada',
+        message: `Bienvenido ${response.fullName}. Ya puedes usar el menu administrativo.`,
+      })
+    } catch (error) {
+      setResult({
+        type: 'error',
+        title: 'No fue posible iniciar sesion',
+        message: error.message,
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
   const onSelfRegisterSubmit = async (event) => {
     event.preventDefault()
     setIsSubmitting(true)
@@ -189,9 +238,10 @@ function App() {
       setResult({
         type: 'success',
         title: 'Registro completado',
-        message: `Se creo la cuenta de ${response.fullName}.`,
+        message: `Se creo la cuenta de ${response.fullName}. Ya puedes iniciar sesion.`,
       })
       setSelfRegisterForm(initialSelfRegisterForm)
+      setActiveSection('login')
     } catch (error) {
       setResult({
         type: 'error',
@@ -388,9 +438,71 @@ function App() {
     }
   }
 
+  const logout = () => {
+    setSessionUser(null)
+    setActiveSection('login')
+    setUsers([])
+    setClients([])
+    setSuppliers([])
+    setEditingUserId(null)
+    setEditingClientId(null)
+    setEditingSupplierId(null)
+    setResult({
+      type: 'success',
+      title: 'Sesion cerrada',
+      message: 'El menu administrativo ya no es visible hasta volver a iniciar sesion.',
+    })
+  }
+
+  const meta = sectionMeta[activeSection]
+
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(20,184,166,0.24),_transparent_35%),linear-gradient(180deg,#f8fafc_0%,#ecfeff_45%,#ecfccb_100%)] text-slate-900">
-      <main className="mx-auto flex min-h-screen max-w-7xl flex-col gap-10 px-6 py-10 lg:px-10">
+      <main className="mx-auto flex min-h-screen max-w-7xl flex-col gap-8 px-6 py-8 lg:px-10">
+        <nav className="flex flex-col gap-4 rounded-[2rem] border border-white/70 bg-white/80 p-5 shadow-[0_18px_50px_rgba(15,23,42,0.08)] backdrop-blur lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-teal-700">
+              Plataforma de acceso
+            </p>
+            <h1 className="mt-2 font-['Space_Grotesk'] text-3xl font-semibold text-slate-950">
+              Menu principal
+            </h1>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <NavButton active={activeSection === 'login'} onClick={() => setActiveSection('login')}>
+              Login
+            </NavButton>
+            <NavButton active={activeSection === 'signup'} onClick={() => setActiveSection('signup')}>
+              Registrarme
+            </NavButton>
+            <NavButton active={activeSection === 'recovery'} onClick={() => setActiveSection('recovery')}>
+              Recuperar
+            </NavButton>
+
+            {sessionUser && (
+              <>
+                <NavButton active={activeSection === 'users'} onClick={() => setActiveSection('users')}>
+                  Usuarios
+                </NavButton>
+                <NavButton active={activeSection === 'clients'} onClick={() => setActiveSection('clients')}>
+                  Clientes
+                </NavButton>
+                <NavButton active={activeSection === 'suppliers'} onClick={() => setActiveSection('suppliers')}>
+                  Proveedores
+                </NavButton>
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="rounded-2xl bg-rose-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-rose-500"
+                >
+                  Cerrar sesion
+                </button>
+              </>
+            )}
+          </div>
+        </nav>
+
         <section className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="space-y-8">
             <div className="inline-flex items-center rounded-full border border-white/70 bg-white/75 px-4 py-2 text-sm font-medium tracking-[0.18em] text-teal-700 uppercase shadow-sm backdrop-blur">
@@ -398,12 +510,13 @@ function App() {
             </div>
 
             <div className="space-y-6">
-              <h1 className="max-w-3xl font-['Space_Grotesk'] text-5xl leading-tight font-semibold tracking-tight text-slate-950 md:text-6xl">
-                Modulo de acceso y administracion sin romper el flujo existente
-              </h1>
+              <h2 className="max-w-3xl font-['Space_Grotesk'] text-5xl leading-tight font-semibold tracking-tight text-slate-950 md:text-6xl">
+                {sessionUser
+                  ? `Sesion activa: ${sessionUser.fullName}`
+                  : 'Las opciones administrativas aparecen solo despues de iniciar sesion'}
+              </h2>
               <p className="max-w-2xl text-lg leading-8 text-slate-700">
-                El registro publico y la recuperacion siguen operando como antes. Sobre
-                esa base se agrega un panel CRUD para usuarios, clientes y proveedores.
+                El navbar mantiene visibles los accesos publicos y libera el menu de administracion una vez autenticado el usuario.
               </p>
             </div>
 
@@ -413,9 +526,9 @@ function App() {
                   key={item.title}
                   className="rounded-3xl border border-white/70 bg-white/70 p-5 shadow-[0_18px_50px_rgba(15,23,42,0.08)] backdrop-blur"
                 >
-                  <h2 className="mb-3 font-['Space_Grotesk'] text-lg font-semibold text-slate-950">
+                  <h3 className="mb-3 font-['Space_Grotesk'] text-lg font-semibold text-slate-950">
                     {item.title}
-                  </h2>
+                  </h3>
                   <p className="text-sm leading-6 text-slate-600">{item.description}</p>
                 </article>
               ))}
@@ -426,39 +539,29 @@ function App() {
             <div className="mb-6 flex items-center justify-between gap-4">
               <div>
                 <p className="text-sm font-semibold uppercase tracking-[0.2em] text-teal-700">
-                  {sectionMeta[activeSection].eyebrow}
+                  {meta.eyebrow}
                 </p>
                 <h2 className="mt-2 font-['Space_Grotesk'] text-3xl font-semibold text-slate-950">
-                  {sectionMeta[activeSection].title}
+                  {meta.title}
                 </h2>
               </div>
               <div className="rounded-2xl bg-slate-950 px-4 py-3 text-right text-xs text-slate-50">
                 <p className="font-semibold">API</p>
-                <p>{sectionMeta[activeSection].endpoint}</p>
+                <p>{meta.endpoint}</p>
               </div>
-            </div>
-
-            <div className="mb-6 grid gap-2 md:grid-cols-5">
-              <ModeButton active={activeSection === 'signup'} onClick={() => resetSection('signup', setActiveSection, setResult)}>
-                Registrarme
-              </ModeButton>
-              <ModeButton active={activeSection === 'recovery'} onClick={() => resetSection('recovery', setActiveSection, setResult)}>
-                Recuperar
-              </ModeButton>
-              <ModeButton active={activeSection === 'users'} onClick={() => resetSection('users', setActiveSection, setResult)}>
-                Usuarios
-              </ModeButton>
-              <ModeButton active={activeSection === 'clients'} onClick={() => resetSection('clients', setActiveSection, setResult)}>
-                Clientes
-              </ModeButton>
-              <ModeButton active={activeSection === 'suppliers'} onClick={() => resetSection('suppliers', setActiveSection, setResult)}>
-                Proveedores
-              </ModeButton>
             </div>
 
             <p className="mb-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm leading-6 text-slate-600">
               {meta.description}
             </p>
+
+            {activeSection === 'login' && (
+              <form className="space-y-5" onSubmit={onLoginSubmit}>
+                <Field label="Correo electronico" name="email" type="email" value={loginForm.email} onChange={onChange(setLoginForm)} placeholder="usuario@empresa.com" />
+                <Field label="Contrasena" name="password" type="password" value={loginForm.password} onChange={onChange(setLoginForm)} placeholder="Ingresa tu contrasena" />
+                <SubmitButton isSubmitting={isSubmitting} label="Iniciar sesion" loadingLabel="Validando credenciales..." />
+              </form>
+            )}
 
             {activeSection === 'signup' && (
               <form className="space-y-5" onSubmit={onSelfRegisterSubmit}>
@@ -479,7 +582,7 @@ function App() {
               </form>
             )}
 
-            {activeSection === 'users' && (
+            {sessionUser && activeSection === 'users' && (
               <CrudPanel
                 form={userForm}
                 onChange={onChange(setUserForm)}
@@ -506,7 +609,7 @@ function App() {
               />
             )}
 
-            {activeSection === 'clients' && (
+            {sessionUser && activeSection === 'clients' && (
               <CrudPanel
                 form={clientForm}
                 onChange={onChange(setClientForm)}
@@ -533,7 +636,7 @@ function App() {
               />
             )}
 
-            {activeSection === 'suppliers' && (
+            {sessionUser && activeSection === 'suppliers' && (
               <CrudPanel
                 form={supplierForm}
                 onChange={onChange(setSupplierForm)}
@@ -560,6 +663,12 @@ function App() {
               />
             )}
 
+            {!sessionUser && ['users', 'clients', 'suppliers'].includes(activeSection) && (
+              <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-600">
+                Inicia sesion para ver el menu administrativo en el navbar.
+              </div>
+            )}
+
             {result && <StatusBanner result={result} />}
           </section>
         </section>
@@ -568,9 +677,18 @@ function App() {
   )
 }
 
-function resetSection(section, setActiveSection, setResult) {
-  setActiveSection(section)
-  setResult(null)
+function NavButton({ active, onClick, children }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`rounded-2xl px-4 py-3 text-sm font-semibold transition ${
+        active ? 'bg-slate-950 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+      }`}
+    >
+      {children}
+    </button>
+  )
 }
 
 function CrudPanel({
@@ -668,20 +786,6 @@ function CrudPanel({
         )}
       </div>
     </div>
-  )
-}
-
-function ModeButton({ active, onClick, children }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`rounded-2xl px-4 py-3 text-sm font-semibold transition ${
-        active ? 'bg-slate-950 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-      }`}
-    >
-      {children}
-    </button>
   )
 }
 

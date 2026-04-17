@@ -85,6 +85,31 @@ users.MapPost(
     .ProducesProblem(StatusCodes.Status400BadRequest)
     .WithOpenApi();
 
+users.MapPost(
+        "/login",
+        async (
+            LoginHttpRequest request,
+            IAuthenticationService authenticationService,
+            CancellationToken cancellationToken) =>
+        {
+            try
+            {
+                var result = await authenticationService.LoginAsync(
+                    new LoginRequest(request.Email, request.Password),
+                    cancellationToken);
+
+                return Results.Ok(result);
+            }
+            catch (Exception exception)
+            {
+                return MapException(exception);
+            }
+        })
+    .WithName("LoginUser")
+    .Produces<LoginResponse>(StatusCodes.Status200OK)
+    .ProducesProblem(StatusCodes.Status400BadRequest)
+    .WithOpenApi();
+
 users.MapGet("/", async (IUserCrudService userCrudService, CancellationToken cancellationToken) =>
         Results.Ok(await userCrudService.GetAllAsync(cancellationToken)))
     .WithName("GetUsers")

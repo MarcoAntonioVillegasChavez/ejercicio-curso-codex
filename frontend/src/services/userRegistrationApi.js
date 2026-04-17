@@ -37,6 +37,13 @@ export function requestPasswordRecovery(payload) {
   })
 }
 
+export function loginUser(payload) {
+  return request('/api/users/login', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}
+
 export function getUsers() {
   return request('/api/users')
 }
