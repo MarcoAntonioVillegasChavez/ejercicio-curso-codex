@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react'
 import {
+  clearStoredSession,
   createClient,
   createSupplier,
   createUser,
   deleteClient,
   deleteSupplier,
   deleteUser,
+  getStoredSession,
   getClients,
   getSuppliers,
   getUsers,
   loginUser,
+  persistSession,
   registerUser,
   requestPasswordRecovery,
   updateClient,
@@ -113,7 +116,7 @@ const highlights = [
 
 function App() {
   const [activeSection, setActiveSection] = useState('login')
-  const [sessionUser, setSessionUser] = useState(null)
+  const [sessionUser, setSessionUser] = useState(() => getStoredSession())
   const [loginForm, setLoginForm] = useState(initialLoginForm)
   const [selfRegisterForm, setSelfRegisterForm] = useState(initialSelfRegisterForm)
   const [recoveryForm, setRecoveryForm] = useState(initialRecoveryForm)
@@ -209,6 +212,7 @@ function App() {
 
     try {
       const response = await loginUser(loginForm)
+      persistSession(response)
       setSessionUser(response)
       setActiveSection('users')
       setLoginForm(initialLoginForm)
@@ -439,6 +443,7 @@ function App() {
   }
 
   const logout = () => {
+    clearStoredSession()
     setSessionUser(null)
     setActiveSection('login')
     setUsers([])
@@ -530,6 +535,9 @@ function App() {
                 </span>
                 <p className="text-sm font-medium text-slate-700">{sessionUser.fullName}</p>
                 <p className="text-sm text-slate-500">{sessionUser.email}</p>
+                <p className="text-xs uppercase tracking-[0.16em] text-slate-400">
+                  Expira: {formatDateTime(sessionUser.accessTokenExpiresAtUtc)}
+                </p>
               </div>
 
               {activeSection === 'users' && (
@@ -862,6 +870,16 @@ function formatDate(value) {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
+  })
+}
+
+function formatDateTime(value) {
+  return new Date(value).toLocaleString('es-MX', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
   })
 }
 

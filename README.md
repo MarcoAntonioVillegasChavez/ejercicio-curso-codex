@@ -1,12 +1,13 @@
-# Sistema de Registro de Usuarios
+# Sistema de Registro de Usuarios - Frontend
 
-Base inicial con frontend en React + Tailwind y backend en .NET 9, separados por carpetas y orientados a una arquitectura mantenible.
+Este repositorio contiene la aplicacion React/Vite del proyecto. El backend operativo se encuentra en el repo hermano:
 
-## Estructura
+- `C:\Users\marco.villegas.ADAUTOCOM\Documents\nuevo-proyecto-web-login\backend`
 
-- `frontend/`: interfaz de registro.
-- `backend/`: API y capas de negocio.
-- `docs/`: propuesta de arquitectura.
+## Estructura relevante
+
+- `frontend/`: interfaz React con login, registro, recuperacion y panel administrativo.
+- `docs/`: documentacion funcional y tecnica heredada de la base original.
 
 ## Ejecutar frontend
 
@@ -16,64 +17,26 @@ npm install
 npm run dev
 ```
 
-## Ejecutar backend
+## Configuracion
+
+Crea `.env` a partir de `.env.example` si quieres cambiar la URL de la API.
+
+Valor por defecto:
 
 ```bash
-cd backend/src/UserRegistration.Api
-dotnet run
+VITE_API_BASE_URL=http://localhost:5276
 ```
 
-## Swagger
+## Dependencia de backend
 
-- UI: `http://localhost:5276/swagger`
-- OpenAPI JSON: `http://localhost:5276/swagger/v1/swagger.json`
+El frontend espera:
 
-## Pruebas
+- API base: `http://localhost:5276`
+- Login con JWT en `POST /api/users/login`
+- Bearer token para CRUD de usuarios, clientes y proveedores
+
+## Build validada
 
 ```bash
-dotnet test UserRegistrationSystem.sln
-```
-
-## Documentacion
-
-- [Resumen general](./docs/overview.md)
-- [Arquitectura](./docs/architecture.md)
-- [API](./docs/api.md)
-- [Runbook](./docs/runbook.md)
-- [Pruebas](./docs/testing.md)
-
-## Endpoints iniciales
-
-- `POST /api/users/register`
-- `POST /api/users/recover-password`
-- `GET /api/users`
-- `POST /api/users`
-- `PUT /api/users/{id}`
-- `DELETE /api/users/{id}`
-- `GET /api/clients`
-- `POST /api/clients`
-- `PUT /api/clients/{id}`
-- `DELETE /api/clients/{id}`
-- `GET /api/suppliers`
-- `POST /api/suppliers`
-- `PUT /api/suppliers/{id}`
-- `DELETE /api/suppliers/{id}`
-
-Ejemplo:
-
-```json
-{
-  "firstName": "Marco",
-  "lastName": "Villegas",
-  "email": "marco@example.com",
-  "password": "Password123"
-}
-```
-
-Ejemplo de recuperacion:
-
-```json
-{
-  "email": "marco@example.com"
-}
+npm run build
 ```
