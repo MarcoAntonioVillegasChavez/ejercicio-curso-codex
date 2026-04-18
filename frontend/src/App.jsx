@@ -462,15 +462,15 @@ function App() {
   const meta = sectionMeta[activeSection]
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(20,184,166,0.24),_transparent_35%),linear-gradient(180deg,#f8fafc_0%,#ecfeff_45%,#ecfccb_100%)] text-slate-900">
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top,rgba(16,185,129,0.18),transparent_20%),linear-gradient(180deg,#020602_0%,#040a07_35%,#020202_100%)] text-emerald-100">
       <main className="mx-auto flex min-h-screen max-w-7xl flex-col gap-8 px-6 py-8 lg:px-10">
-        <nav className="flex flex-col gap-4 rounded-[2rem] border border-white/70 bg-white/80 p-5 shadow-[0_18px_50px_rgba(15,23,42,0.08)] backdrop-blur lg:flex-row lg:items-center lg:justify-between">
+        <nav className="flex flex-col gap-4 rounded-[2rem] border border-emerald-500/20 bg-[#041005]/95 p-5 shadow-[0_24px_80px_rgba(0,0,0,0.55)] lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-teal-700">
-              Plataforma de acceso
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-emerald-300">
+              FOXHOUND OPS HUB
             </p>
-            <h1 className="mt-2 font-['Space_Grotesk'] text-3xl font-semibold text-slate-950">
-              Menu principal
+            <h1 className="mt-2 font-['Space_Grotesk'] text-3xl font-semibold text-emerald-100">
+              Terminal de comando
             </h1>
           </div>
 
@@ -510,32 +510,32 @@ function App() {
 
         {sessionUser ? (
           <section className="space-y-6">
-            <section className="rounded-[2rem] border border-slate-200/80 bg-white/90 p-7 shadow-[0_30px_100px_rgba(15,23,42,0.12)] backdrop-blur md:p-8">
+            <section className="rounded-[2rem] border border-emerald-500/15 bg-[#05110a]/95 p-7 shadow-[0_30px_120px_rgba(0,0,0,0.6)] backdrop-blur-md md:p-8">
               <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div>
-                  <p className="text-sm font-semibold uppercase tracking-[0.2em] text-teal-700">
+                  <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-300">
                     {meta.eyebrow}
                   </p>
-                  <h2 className="mt-2 font-['Space_Grotesk'] text-3xl font-semibold text-slate-950 md:text-4xl">
+                  <h2 className="mt-2 font-['Space_Grotesk'] text-3xl font-semibold text-emerald-100 md:text-4xl">
                     {meta.title}
                   </h2>
-                  <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
+                  <p className="mt-3 max-w-3xl text-base leading-7 text-emerald-200">
                     {meta.description}
                   </p>
                 </div>
-                <div className="rounded-2xl bg-slate-950 px-4 py-3 text-right text-xs text-slate-50">
+                <div className="rounded-2xl bg-[#08160d] px-4 py-3 text-right text-xs text-emerald-100">
                   <p className="font-semibold">API</p>
                   <p>{meta.endpoint}</p>
                 </div>
               </div>
 
-              <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-4">
-                <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">
+              <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-emerald-500/20 bg-[#07170f]/95 px-4 py-4">
+                <span className="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-200">
                   Sesion activa
                 </span>
-                <p className="text-sm font-medium text-slate-700">{sessionUser.fullName}</p>
-                <p className="text-sm text-slate-500">{sessionUser.email}</p>
-                <p className="text-xs uppercase tracking-[0.16em] text-slate-400">
+                <p className="text-sm font-medium text-emerald-100">{sessionUser.fullName}</p>
+                <p className="text-sm text-emerald-300">{sessionUser.email}</p>
+                <p className="text-xs uppercase tracking-[0.16em] text-emerald-400">
                   Expira: {formatDateTime(sessionUser.accessTokenExpiresAtUtc)}
                 </p>
               </div>
@@ -627,15 +627,15 @@ function App() {
         ) : (
           <section className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
             <div className="space-y-8">
-              <div className="inline-flex items-center rounded-full border border-white/70 bg-white/75 px-4 py-2 text-sm font-medium tracking-[0.18em] text-teal-700 uppercase shadow-sm backdrop-blur">
+              <div className="inline-flex items-center rounded-full border border-emerald-500/20 bg-[#07170f]/95 px-4 py-2 text-sm font-medium tracking-[0.18em] text-emerald-200 uppercase shadow-sm backdrop-blur-sm">
                 Sistema de registro, usuarios, clientes y proveedores
               </div>
 
               <div className="space-y-6">
-                <h2 className="max-w-3xl font-['Space_Grotesk'] text-5xl leading-tight font-semibold tracking-tight text-slate-950 md:text-6xl">
+                <h2 className="max-w-3xl font-['Space_Grotesk'] text-5xl leading-tight font-semibold tracking-tight text-emerald-100 md:text-6xl">
                   Las opciones administrativas aparecen solo despues de iniciar sesion
                 </h2>
-                <p className="max-w-2xl text-lg leading-8 text-slate-700">
+                <p className="max-w-2xl text-lg leading-8 text-emerald-300">
                   El navbar mantiene visibles los accesos publicos y libera el menu de administracion una vez autenticado el usuario.
                 </p>
               </div>
@@ -644,34 +644,34 @@ function App() {
                 {highlights.map((item) => (
                   <article
                     key={item.title}
-                    className="rounded-3xl border border-white/70 bg-white/70 p-5 shadow-[0_18px_50px_rgba(15,23,42,0.08)] backdrop-blur"
+                    className="rounded-3xl border border-emerald-500/10 bg-[#06130d]/90 p-5 shadow-[0_18px_50px_rgba(0,0,0,0.35)]"
                   >
-                    <h3 className="mb-3 font-['Space_Grotesk'] text-lg font-semibold text-slate-950">
+                    <h3 className="mb-3 font-['Space_Grotesk'] text-lg font-semibold text-emerald-100">
                       {item.title}
                     </h3>
-                    <p className="text-sm leading-6 text-slate-600">{item.description}</p>
+                    <p className="text-sm leading-6 text-emerald-300">{item.description}</p>
                   </article>
                 ))}
               </div>
             </div>
 
-            <section className="rounded-[2rem] border border-slate-200/80 bg-white/90 p-7 shadow-[0_30px_100px_rgba(15,23,42,0.12)] backdrop-blur md:p-8">
+            <section className="rounded-[2rem] border border-emerald-500/15 bg-[#05110a]/95 p-7 shadow-[0_30px_100px_rgba(0,0,0,0.6)] backdrop-blur-md md:p-8">
               <div className="mb-6 flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-sm font-semibold uppercase tracking-[0.2em] text-teal-700">
+                  <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-300">
                     {meta.eyebrow}
                   </p>
-                  <h2 className="mt-2 font-['Space_Grotesk'] text-3xl font-semibold text-slate-950">
+                  <h2 className="mt-2 font-['Space_Grotesk'] text-3xl font-semibold text-emerald-100">
                     {meta.title}
                   </h2>
                 </div>
-                <div className="rounded-2xl bg-slate-950 px-4 py-3 text-right text-xs text-slate-50">
+                <div className="rounded-2xl bg-[#08160d] px-4 py-3 text-right text-xs text-emerald-100">
                   <p className="font-semibold">API</p>
                   <p>{meta.endpoint}</p>
                 </div>
               </div>
 
-              <p className="mb-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm leading-6 text-slate-600">
+              <p className="mb-6 rounded-2xl border border-dashed border-emerald-500/15 bg-[#07170f]/95 p-4 text-sm leading-6 text-emerald-300">
                 {meta.description}
               </p>
 
@@ -717,7 +717,9 @@ function NavButton({ active, onClick, children }) {
       type="button"
       onClick={onClick}
       className={`rounded-2xl px-4 py-3 text-sm font-semibold transition ${
-        active ? 'bg-slate-950 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+        active
+          ? 'bg-emerald-400/15 text-emerald-100 shadow-[0_15px_40px_rgba(0,255,128,0.12)]'
+          : 'bg-emerald-900/20 text-emerald-200 hover:bg-emerald-900/35'
       }`}
     >
       {children}
@@ -743,7 +745,7 @@ function CrudPanel({
 }) {
   return (
     <div className="space-y-8">
-      <form className="space-y-6 rounded-[1.75rem] border border-slate-200 bg-slate-50/70 p-6" onSubmit={onSubmit}>
+      <form className="space-y-6 rounded-[1.75rem] border border-emerald-500/10 bg-[#07170f]/80 p-6" onSubmit={onSubmit}>
         <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-4">
           {fields.map((field) => (
             <Field
@@ -768,7 +770,7 @@ function CrudPanel({
             <button
               type="button"
               onClick={onCancel}
-              className="rounded-2xl border border-slate-300 px-5 py-4 font-semibold text-slate-700 transition hover:bg-slate-50"
+              className="rounded-2xl border border-emerald-500/20 bg-[#08160d] px-5 py-4 font-semibold text-emerald-100 transition hover:bg-[#0b2a1b]"
             >
               Cancelar edicion
             </button>
@@ -777,15 +779,15 @@ function CrudPanel({
       </form>
 
       <div className="space-y-3">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-emerald-300">
           Registros actuales
         </p>
         {isLoading ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-500">
+          <div className="rounded-2xl border border-dashed border-emerald-500/15 bg-[#07170f]/95 p-4 text-sm text-emerald-300">
             Cargando informacion...
           </div>
         ) : items.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-500">
+          <div className="rounded-2xl border border-dashed border-emerald-500/15 bg-[#07170f]/95 p-4 text-sm text-emerald-300">
             Todavia no hay registros.
           </div>
         ) : (
@@ -793,25 +795,25 @@ function CrudPanel({
             {items.map((item) => (
               <article
                 key={item.id}
-                className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-5"
+                className="flex flex-col gap-4 rounded-2xl border border-emerald-500/10 bg-[#06130d]/90 p-5"
               >
                 <div>
-                  <p className="font-semibold text-slate-900">{itemTitle(item)}</p>
-                  <p className="text-sm text-slate-600">{itemSubtitle(item)}</p>
-                  <p className="mt-1 text-xs uppercase tracking-[0.16em] text-slate-400">{itemMeta(item)}</p>
+                  <p className="font-semibold text-emerald-100">{itemTitle(item)}</p>
+                  <p className="text-sm text-emerald-300">{itemSubtitle(item)}</p>
+                  <p className="mt-1 text-xs uppercase tracking-[0.16em] text-emerald-400">{itemMeta(item)}</p>
                 </div>
                 <div className="flex flex-wrap gap-3">
                   <button
                     type="button"
                     onClick={() => onEdit(item)}
-                    className="rounded-2xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-white"
+                    className="rounded-2xl border border-emerald-500/20 px-4 py-2 text-sm font-semibold text-emerald-100 transition hover:bg-[#092114]"
                   >
                     Editar
                   </button>
                   <button
                     type="button"
                     onClick={() => onDelete(item.id)}
-                    className="rounded-2xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-500"
+                    className="rounded-2xl bg-gradient-to-r from-rose-600 to-orange-500 px-4 py-2 text-sm font-semibold text-white transition hover:from-rose-500 hover:to-orange-400"
                   >
                     Eliminar
                   </button>
@@ -828,9 +830,9 @@ function CrudPanel({
 function Field({ label, required = true, ...props }) {
   return (
     <label className="block">
-      <span className="mb-2 block text-sm font-semibold text-slate-800">{label}</span>
+      <span className="mb-2 block text-sm font-semibold text-emerald-200">{label}</span>
       <input
-        className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-100"
+        className="w-full rounded-2xl border border-emerald-600/30 bg-[#05110a] px-4 py-3 text-emerald-100 outline-none transition placeholder:text-emerald-400 focus:border-emerald-400 focus:bg-[#072214] focus:ring-4 focus:ring-emerald-400/20"
         required={required}
         {...props}
       />
@@ -843,7 +845,7 @@ function SubmitButton({ isSubmitting, label, loadingLabel }) {
     <button
       type="submit"
       disabled={isSubmitting}
-      className="rounded-2xl bg-slate-950 px-5 py-4 font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-400"
+      className="rounded-2xl bg-gradient-to-r from-emerald-500 via-emerald-400 to-emerald-300 px-5 py-4 font-semibold text-slate-950 transition shadow-[0_12px_30px_rgba(16,185,129,0.24)] hover:from-emerald-400 hover:to-emerald-300 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-300"
     >
       {isSubmitting ? loadingLabel : label}
     </button>
@@ -855,12 +857,12 @@ function StatusBanner({ result }) {
     <div
       className={`mt-6 rounded-2xl border px-4 py-4 ${
         result.type === 'success'
-          ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-          : 'border-rose-200 bg-rose-50 text-rose-900'
+          ? 'border-emerald-400/40 bg-[#0b2517] text-emerald-100'
+          : 'border-rose-400/40 bg-[#2b0c0f] text-rose-200'
       }`}
     >
       <p className="font-semibold">{result.title}</p>
-      <p className="mt-1 text-sm">{result.message}</p>
+      <p className="mt-1 text-sm text-emerald-200">{result.message}</p>
     </div>
   )
 }
